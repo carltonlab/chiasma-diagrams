@@ -1,1734 +1,1180 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Meiotic Crossover Diagram Studio — Pachytene &amp; Diakinesis SVG</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <style>
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    }
-    .dot-grid {
-      background-color: #f8fafc;
-      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
-      background-size: 20px 20px;
-    }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-    input[type="range"] { accent-color: #2563eb; }
-
-    /* Interactive End-to-End Traceability Highlighting */
-    .chromatid-el {
-      transition: opacity 140ms ease, filter 140ms ease;
-      cursor: pointer;
-    }
-    .trace-active .chromatid-el {
-      opacity: 0.18;
-    }
-    .trace-active[data-trace="A1"] .chromatid-el[data-strand="A1"],
-    .trace-active[data-trace="A2"] .chromatid-el[data-strand="A2"],
-    .trace-active[data-trace="B1"] .chromatid-el[data-strand="B1"],
-    .trace-active[data-trace="B2"] .chromatid-el[data-strand="B2"] {
-      opacity: 1 !important;
-      filter: drop-shadow(0 0 2px rgba(15, 23, 42, 0.25));
-    }
-
-    .svg-stage-container svg {
-      display: block;
-      overflow: visible;
-    }
-    #diakinesis-viewport {
-      cursor: grab;
-    }
-    #diakinesis-viewport.is-panning {
-      cursor: grabbing;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crossover Studio</title>
+<style>
+*{box-sizing:border-box}
+:root{font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#202b40;--ink:#182337;--blue:#285cde;--muted:#647188;--line:#dfe4ec;--soft:#f4f6fa;--focus:#8eaefc;--shadow:0 1px 2px #18305608}
+body,h1,h2,p{margin:0}
+body{height:100dvh;display:flex;flex-direction:column;background:#f3f5f9}
+button,input,select{font:inherit;color:inherit;min-width:0;accent-color:var(--blue)}
+button,select,input[type=color],input[type=range],input[type=checkbox],label:has(input[type=checkbox]){cursor:pointer}
+button{border:1px solid transparent;background:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;font-weight:500;padding:0 10px;border-radius:7px;height:34px;font-size:13px}
+button:hover:not(:disabled){background:#eaf0f9;color:#163d9e}
+button:disabled{opacity:.36;cursor:default}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.icon{width:17px;height:17px;display:block;flex:none;pointer-events:none}
+.ib{padding:0;width:31px;height:31px;color:#5b687e;flex:none}
+.border,select,input[type=number]{background:white;border:1px solid #d9dfe9;border-radius:7px;box-shadow:var(--shadow)}
+header,.row,.actions,.heading,.toolbar,.cardhead,.tools{display:flex;align-items:center}
+header,.heading,.toolbar,.cardhead{justify-content:space-between}
+header{height:66px;flex:none;padding:0 26px 0 23px;background:white;border-bottom:1px solid var(--line);position:relative;z-index:5}
+h1{display:flex;align-items:center;gap:11px;font-size:19px;letter-spacing:-.65px;color:var(--ink);font-weight:680}
+h1 svg{width:34px;height:34px}
+.actions,.tools{gap:3px}
+.actions .primary{background:var(--blue);color:white;margin-left:12px;box-shadow:0 1px 2px #17357526;height:36px;padding:0 13px;font-weight:600;gap:9px}
+.actions .primary:hover{background:#184ccb;color:white}
+.sep{background:var(--line);width:1px;height:19px;margin:0 7px;flex:none}
+#reset{color:#4f5d72}
+main{display:grid;grid-template-columns:340px minmax(0,1fr);min-height:0;flex:1}
+aside{background:white;border-right:1px solid var(--line);overflow-y:auto}
+section{padding:21px 22px 22px;border-bottom:1px solid var(--line)}
+section:last-child{border-bottom:0}
+h2{font-size:15px;font-weight:640;color:var(--ink);letter-spacing:-.32px}
+.heading{margin-bottom:15px;min-height:24px}
+.heading h2,.cardhead .row{display:flex;align-items:center;gap:9px}
+.badge{display:inline-block;font-size:12px;border-radius:6px;background:#eff2f7;color:#606e84;line-height:21px;font-weight:500;padding:0 8px;letter-spacing:0}
+#count{line-height:20px;padding:0 6px;font-size:12px}
+#add{font-weight:580;color:var(--blue);padding:0 8px;gap:4px;height:28px;background:#eff4ff;border:1px solid #d8e4fe}
+#add:hover{background:#e2ebff}
+#add .icon{width:15px}
+.select{position:relative;display:grid;align-items:center}
+select{appearance:none;-webkit-appearance:none;padding:0 23px 0 10px;font-size:13px;height:34px;width:100%}
+.select .icon{position:absolute;right:8px;width:14px;color:#53627a}
+#preset{height:37px;padding-left:39px;font-weight:500}
+#presetIcon{position:absolute;left:10px;pointer-events:none;width:22px;display:flex}
+#presetIcon svg{width:22px}
+#ruler{position:relative;margin:14px 9px 6px;height:45px;touch-action:none}
+#ruler svg{width:100%;height:22px;overflow:visible;position:absolute;top:1px}
+.scale{display:flex;justify-content:space-between;position:absolute;top:28px;width:100%;color:var(--muted);font-size:10.5px}
+.scale span{width:0;display:flex;justify-content:center;white-space:nowrap}
+.handle{position:absolute;top:2px;width:15px;height:19px;padding:0;transform:translateX(-50%);border:2px solid white;background:var(--blue);box-shadow:0 0 0 1px #2756c7,0 1px 3px #1c39792e;border-radius:5px;cursor:ew-resize;touch-action:none}
+.handle:after{content:"";width:2px;height:7px;border-radius:1px;background:white}
+.handle:hover:not(:disabled),.handle:focus-visible,.handle.active{background:#143999;z-index:1}
+#events{display:grid;gap:9px}
+.event{display:grid;align-items:center;grid-template-columns:21px 1fr 8px 54px 17px 54px 24px;gap:6px}
+.event .ordinal{font-variant-numeric:tabular-nums;font-size:12px;color:#68758b;text-align:center;border-radius:5px;line-height:22px;background:var(--soft)}
+.event.hot .ordinal{background:#dbe7ff;color:#1446c4}
+.event .select .icon{right:5px;width:13px}
+.event select{padding-left:8px;padding-right:17px;font-size:12.5px;font-weight:550}
+.event .pairA{color:var(--pairA)}
+.event .pairB{color:var(--pairB)}
+.event .ib{width:24px}
+.event .ib:hover{color:#c44938;background:#fff0ed}
+.event>.icon{width:15px;color:#718097}
+.unit{display:flex;position:relative;align-items:center}
+.unit span{position:absolute;right:8px;font-size:12px;color:var(--muted);pointer-events:none}
+input[type=number]{font-size:13px;height:33px;width:100%;padding:0 8px;text-align:center;appearance:textfield;-moz-appearance:textfield;font-variant-numeric:tabular-nums}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.event input{padding-right:20px;padding-left:3px}
+select:hover,input[type=number]:hover,.border:hover{border-color:#b6c3d5}
+#empty{font-size:13px;color:var(--muted);text-align:center;padding-top:4px}
+.small{font-size:12px;color:var(--muted);height:26px;padding:0 4px;gap:5px}
+.small .icon{width:15px;height:15px}
+.grid{display:grid;grid-template-columns:1fr 57px 1fr 1fr;gap:8px 10px;align-items:center}
+.grid .col{font-size:11.5px;color:var(--muted);display:flex;height:20px;align-items:center;justify-content:center;gap:3px}
+.grid .col:first-child{justify-content:flex-start}
+.grid .col button{width:19px;height:21px;padding:0;color:#808da1}
+.grid .col button[aria-pressed=true]{color:var(--blue)}
+.col .icon{width:14px}
+.tag{font-weight:550;font-size:13px;display:flex;align-items:center;gap:8px}
+.swatch{width:100%;display:flex;position:relative;border-radius:6px;height:31px;align-items:center;justify-content:center}
+.swatch input{position:absolute;opacity:0;width:100%;height:100%;margin:0}
+.swatch:focus-within{outline:2px solid var(--focus);outline-offset:2px}
+.swatch span{box-shadow:inset 0 0 0 1px #1422381c;border-radius:5px;width:100%;height:26px;pointer-events:none}
+.grid input[type=number]{height:31px}
+.grid .divider{grid-column:1/-1;height:1px;background:#edf0f5;margin:2px 0}
+.control{display:grid;grid-template-columns:94px 1fr 57px;align-items:center;gap:10px;font-size:13px}
+.control + .control{margin-top:12px}
+.control input[type=number]{height:30px;font-size:12.5px}
+input[type=range]{width:100%;margin:0;appearance:none;background:transparent;height:20px}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,#3969dc var(--value),#e2e7ef var(--value));border-radius:8px}
+input[type=range]::-webkit-slider-thumb{height:14px;width:14px;background:white;border:2px solid #3564d9;border-radius:100%;appearance:none;margin-top:-5px;box-shadow:var(--shadow)}
+input[type=range]::-moz-range-track{background:#e2e7ef;border-radius:8px;height:4px}
+input[type=range]::-moz-range-thumb{background:white;border:2px solid var(--blue);border-radius:50%;height:11px;width:11px}
+.transition{display:flex;align-items:center;justify-content:space-between;margin-top:16px;font-size:13px}
+.segment{display:flex;align-items:center;padding:3px;border:1px solid var(--line);background:#e9edf4;border-radius:9px;gap:1px}
+.segment button{height:28px;font-size:12.5px;font-weight:500;padding:0 11px;color:#536077;border-radius:6px}
+.segment button[aria-pressed=true]{background:white;box-shadow:0 1px 3px #25365121;color:var(--ink)}
+.transition .segment{background:var(--soft);padding:2px}
+.transition button{height:26px;font-size:12px}
+#workspace{min-width:0;min-height:0;display:flex;flex-direction:column;padding:0 24px 22px}
+.toolbar{height:72px;flex:none;gap:12px}
+.trace-label{color:#546277;font-size:13px;font-weight:500;margin-right:12px}
+#trace button{gap:6px}
+.dot{width:9px;height:9px;background:var(--color);border-radius:50%;box-shadow:inset 0 0 0 1px #142b4312}
+.toolbar .tools{gap:12px}
+#layout button{padding:0;width:34px}
+#displayBtn{height:36px;gap:7px;color:#435167}
+#boards{display:grid;flex:1;min-height:0;gap:18px;grid-template-rows:minmax(205px, .78fr) minmax(270px,1.22fr);overflow:auto;grid-template-columns:minmax(0,1fr)}
+#boards.side{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(310px,1fr)}
+article{display:flex;flex-direction:column;min-height:0;min-width:0;background:white;box-shadow:0 1px 3px #25365106;border:1px solid #dce2eb;border-radius:13px;overflow:hidden}
+.cardhead{padding:14px 17px 0 21px;flex:none;gap:6px}
+.cardhead h2{font-size:16px;font-weight:630;letter-spacing:-.4px}
+.cardhead .badge{font-size:11.5px}
+.cardhead .tools{gap:1px}
+.zoom{font-size:12px;color:#59677c;width:43px;padding:0;font-variant-numeric:tabular-nums}
+.cardhead .ib{width:29px;height:29px}
+.canvas{flex:1;position:relative;overflow:hidden;margin:3px 6px 9px;min-height:0;touch-action:pan-y}
+.canvas.pannable{cursor:grab;touch-action:none}
+.canvas.panning{cursor:grabbing}
+.canvas svg{position:absolute;top:0;left:0;width:100%;height:100%;user-select:none}
+.canvas [data-product]{cursor:pointer;transition:opacity .12s}
+.canvas [data-product].dim{opacity:.14}
+.canvas.pannable [data-product]{cursor:inherit}
+.popup{position:relative}
+.menu{position:absolute;z-index:6;right:0;top:calc(100% + 7px);background:white;border-radius:11px;box-shadow:0 10px 32px #18233719,0 2px 6px #18233708;min-width:216px;border:1px solid var(--line);padding:5px}
+.menu button,.menu label{display:flex;width:100%;text-align:left;justify-content:flex-start;font-size:13px;font-weight:450;gap:10px;height:35px;white-space:nowrap;align-items:center;padding:0 10px}
+.menu hr{border:none;border-top:1px solid var(--line);margin:5px}
+.menu input{margin:0;width:15px;height:15px}
+.menu label:hover{background:var(--soft);border-radius:6px}
+.menu .dot{width:15px;height:15px;border-radius:4px}
+#paletteMenu{left:auto;right:0;min-width:205px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);padding:11px 16px;color:white;background:#202c43;border-radius:8px;box-shadow:0 3px 12px #25365126;font-size:13px;z-index:10;text-align:center}
+details{padding:15px 22px 20px;color:var(--muted);font-size:12.5px;line-height:1.45}
+summary{cursor:pointer;color:#52617a;font-weight:500}
+details p{margin-top:10px}
+#route{min-width:0;overflow:auto;white-space:nowrap;flex:none;margin:-2px 0 12px;font-size:13px;color:#4a5972}
+#route strong{font-weight:600;color:var(--ink)}
+[hidden]{display:none!important}
+@media(min-width:1500px){main{grid-template-columns:360px minmax(0,1fr)}section{padding:24px 25px}#workspace{padding:0 30px 28px}.toolbar{height:78px}}
+@media(max-height:800px){header{height:56px}.toolbar{height:60px}section{padding-top:15px;padding-bottom:16px}.heading{margin-bottom:11px}#boards{gap:12px}#workspace{padding-bottom:15px}.cardhead{padding-top:9px}.grid{row-gap:6px}}
+@media(max-width:1130px){#workspace{padding-left:15px;padding-right:15px}main{grid-template-columns:310px minmax(0,1fr)}section{padding-left:15px;padding-right:15px}.event{gap:4px}.side .badge{display:none}.side .cardhead{flex-wrap:wrap;padding:11px 10px 0}.toolbar .tools{gap:6px}.trace-label{margin-right:7px}#trace button{padding:0 8px}}
+@media(max-width:920px){.trace-label,#layout,#displayBtn span,.toolbar .tools .sep{display:none}#boards.side{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(205px,.78fr) minmax(270px,1.22fr)}.cardhead{padding:10px 11px 0}.cardhead .badge{display:none}}
+@media(max-width:750px){
+ body{height:auto}header{position:sticky;top:0;height:54px;padding:0 12px}h1{font-size:16px;gap:6px}h1 svg{width:27px}.actions{gap:0}.actions .primary{font-size:12px;padding:0 8px;margin-left:4px;gap:5px;height:31px}.actions .sep,#reset span,.primary .icon:first-child{display:none}#reset{padding:0;width:31px}
+ main{display:flex;flex-direction:column-reverse}aside{overflow:visible;border-right:none;border-top:1px solid var(--line)}section{padding:18px max(17px,calc(50% - 230px))}
+ #workspace{height:clamp(470px,65dvh,690px);padding:0 10px 12px}.toolbar{height:52px}#boards,#boards.side{grid-template-rows:.8fr 1.2fr;gap:10px}.cardhead h2{font-size:14px}.cardhead{padding:6px 9px 0 13px}.cardhead .ib{width:26px;height:26px}.canvas{margin:0 3px 4px}
+ .toolbar .segment button{height:25px;font-size:12px}#displayBtn{height:31px}#toast{min-width:250px}.event{gap:6px;grid-template-columns:22px 1fr 5px 1fr 18px 1fr 26px}
+}
+@media(max-width:380px){h1{font-size:14px}#reset,.primary .icon{display:none}#trace button{padding:0 6px}}
+#fission{padding-top:14px;padding-bottom:14px}
+#fission .segment{background:var(--soft)}
+#breakRow{margin-top:12px;grid-template-columns:82px 1fr 69px}
+#breakRow input[type=number]{padding-left:4px;padding-right:19px}
+#breakMark{position:absolute;width:3px;height:22px;top:1px;background:#923f98;transform:translateX(-50%);pointer-events:none}
+#trace{min-width:0}
+@media(max-width:1030px){#trace button{padding:0 6px}#trace .dot{display:none}}
+@media(max-width:430px){#trace button{padding:0 4px}#displayBtn{padding:0 6px}.toolbar{gap:4px}}
+</style>
 </head>
-<body class="bg-slate-50 text-slate-800 h-screen flex flex-col overflow-hidden select-none">
+<body>
+<header>
+<h1><svg viewBox="0 0 36 36" fill="none" stroke-width="4.3" stroke-linecap="round" aria-hidden="true"><path d="M3 5H33M3 12H10C17 12 19 24 26 24H33" stroke="#2e65ec"/><path d="M3 31H33M3 24H10C17 24 19 12 26 12H33" stroke="white" stroke-width="8"/><path d="M3 31H33M3 24H10C17 24 19 12 26 12H33" stroke="#fa7059"/></svg>Crossover Studio</h1>
+<div class="actions">
+<button class="ib" id="undo" title="Undo (⌘/Ctrl Z)" aria-label="Undo" data-icon="undo"></button><button class="ib" id="redo" title="Redo (⌘/Ctrl Shift Z)" aria-label="Redo" data-icon="redo"></button>
+<i class="sep"></i><button id="reset" title="Reset to defaults" data-icon="reset"><span>Reset</span></button>
+<div class="popup">
+<button class="primary" data-menu="exportMenu" data-icon="download">Export SVG</button>
+<div class="menu" hidden id="exportMenu">
+<button data-save="both" data-icon="stack">Both stages</button><button data-save="p" data-icon="download">Pachytene</button><button data-save="d" data-icon="download">Diakinesis</button>
+<hr><button data-copy-svg="both" data-icon="copy">Copy combined SVG</button>
+<button data-session="save" data-icon="download">Save session JSON</button>
+<button data-session="load" data-icon="folder">Load session JSON</button>
+</div></div></div>
+</header>
+<input id="sessionFile" type="file" accept="application/json,.json" hidden>
+<main>
+<aside>
+<section>
+<div class="heading"><h2>Crossovers <span class="badge" id="count"></span></h2><button id="add" data-icon="plus">Add</button></div>
+<div class="select"><span id="presetIcon"></span><select id="preset" aria-label="Crossover preset">
+<option value="none">No crossovers</option><option value="rod">Single crossover</option><option value="ring">Double crossover</option><option value="internal">Double crossover · internal</option><option value="three">Double crossover · 3 strands</option><option value="four">Double crossover · 4 strands</option><option value="chain">Triple crossover</option><option value="multi">Four crossovers</option><option value="custom" disabled>Custom positions</option></select></div>
+<div id="ruler"><svg preserveAspectRatio="none" aria-hidden="true"></svg><div class="scale"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div><i id="breakMark" hidden></i><div id="handles"></div></div>
+<div id="events"></div>
+</section>
+<section id="fission">
+<div class="row" style="justify-content:space-between"><h2>Fission</h2>
+<div class="segment" role="group" aria-label="Fission homolog">
+<button data-fission="">Off</button><button data-fission="A">A</button><button data-fission="B">B</button>
+</div></div>
+<div class="control" id="breakRow" hidden><label for="breakRange">Breakpoint</label>
+<input id="breakRange" type="range" min="0.1" max="99.9" step="0.1">
+<div class="unit"><input type="number" id="breakNum" min="0.1" max="99.9" step="0.1" aria-label="Breakpoint (%)"><span>%</span></div></div>
+</section>
+<section>
+<div class="heading"><h2>Chromatids</h2><div class="popup"><button class="small" data-menu="paletteMenu" data-icon="palette">Palette</button><div id="paletteMenu" class="menu" hidden></div></div></div>
+<div class="grid" id="strands"></div>
+</section>
+<section>
+<div class="heading"><h2>Appearance</h2></div>
+<div id="spacing"></div>
+<div class="transition">Color change <div class="segment"><button data-blend="false">Sharp</button><button data-blend="true">Gradient</button></div></div>
+</section>
+<details><summary>Reading the diagrams</summary>
+<p>Each row exchanges the two selected parental segments at that position. Colors identify parental material. Strands of the same homolog can twist to reach the next junction without exchanging material.</p>
+<p>Click a strand or choose a trace to follow one product. Primed traces start at the breakpoint and run toward 100%. The break must be distinct from each crossover.</p>
+<p>At diakinesis the intact homolog spans the open interval. A fragment without a crossover appears separately as a univalent.</p>
+<p>Width and length use SVG units. Click the links to edit strands separately. The shortest strand defines the shared map. Extra length extends equally at both ends.</p>
+<p>SVG exports include all products at full size. Trace, pan and zoom only affect the preview.</p>
+</details>
+</aside>
+<div id="workspace">
+<div class="toolbar">
+<div class="row"><span class="trace-label">Trace</span><div class="segment" id="trace" role="group" aria-label="Trace chromatid from its starting end"></div></div>
+<div class="tools">
+<div class="popup"><button id="displayBtn" class="border" data-menu="displayMenu" data-icon="sliders" aria-label="Display options"><span>Display</span></button>
+<div class="menu" id="displayMenu" hidden>
+<label><input type="checkbox" data-flag="markers">Position labels</label>
+<label><input type="checkbox" data-flag="labels">Starting strand labels</label>
+<label><input type="checkbox" data-flag="gaps">Overpass gaps</label>
+<hr>
+<label><input type="checkbox" data-flag="titles">Stage titles in SVG</label>
+<label><input type="checkbox" data-flag="paper">White SVG background</label>
+</div></div>
+<div id="layout" class="segment"><button data-layout="stack" data-icon="stack" title="Stacked" aria-label="Stacked"></button><button data-layout="side" data-icon="side" title="Side by side" aria-label="Side by side"></button></div>
+</div>
+</div>
+<output id="route" hidden></output>
+<div id="boards"></div>
+</div>
+</main>
+<div role="status" hidden id="toast"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const all=sel=>[...document.querySelectorAll(sel)];
+const icons={
+ undo:'M9 5 3 11l6 6 M3 11h12a6 6 0 0 1 6 6v2',
+ redo:'m15 5 6 6-6 6m6-6H9a6 6 0 0 0-6 6v2',
+ reset:'M3 5v6h6M3.5 11a8.5 8.5 0 1 1 2 7',
+ download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',down:'m6 9 6 6 6-6',
+ stack:'M3 4h18v6H3zM3 14h18v6H3z',side:'M4 3h6v18H4zM14 3h6v18h-6z',
+ plus:'M5 12h14M12 5v14',minus:'M5 12h14',
+ fit:'M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5',
+ copy:'M9 9h12v12H9zM15 6V3H3v12h3',
+ folder:'M3 6h7l2 2h9v11H3zM3 10h18',
+ sliders:'M3 6h4m4 0h10M3 12h11m4 0h3M3 18h6m4 0h8 M11 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M13 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+ palette:'M12 3a9 9 0 1 0 0 18c4 0-1-5 3-5h2a5 5 0 0 0 4-5c0-4-4-8-9-8zM7 12h.5M9 8h.5m4-1h.5m3 4h.5',
+ trash:'M3.5 6h17M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
+ swap:'M3 8h17l-4-4M21 16H4l4 4',
+ link:'M10 14 14 10M8 11l-3 3a4.24 4.24 0 0 0 6 6l3-3m2-4 3-3a4.24 4.24 0 0 0-6-6l-3 3',
+ unlink:'M8 11l-3 3a4.24 4.24 0 0 0 6 6l3-3m2-4 3-3a4.24 4.24 0 0 0-6-6l-3 3M4 4l3 3m10 10 3 3',
+ info:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 11v5M12 7v.5'
+};
+const icon=name=>'<svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="'+icons[name]+'"/></svg>';
+const lanes=['A1','A2','B1','B2'];
+const presets={
+ none:[],rod:[[28,1,2]],ring:[[18,1,2],[82,1,2]],internal:[[32,1,2],[68,1,2]],
+ three:[[18,1,2],[82,0,2]],four:[[18,1,2],[82,0,3]],
+ chain:[[14,1,2],[50,1,3],[86,1,2]],multi:[[10,1,2],[36,1,3],[64,1,3],[90,1,2]]
+};
+const palettes={
+ 'Blue & coral':['#3065e8','#5486fa','#ff8368','#ef5c49'],
+ 'Blue & lavender':['#0080ff','#0080ff','#bfc4fa','#bfc4fa'],
+ 'Teal & amber':['#00877f','#00877f','#e79518','#e79518'],
+ 'Indigo & rose':['#5145c8','#5145c8','#e75482','#e75482'],
+ 'Four colors':['#3b63da','#049886','#ec9d18','#cf4073'],
+ 'Grayscale':['#323844','#323844','#adb5c1','#adb5c1']
+};
+const initial={events:presets.ring,fission:'',breakpoint:50,colors:Object.values(palettes)[0],widths:[18,18,18,18],lengths:[540,540,540,540],
+ linkWidths:true,linkLengths:true,gap:3,space:34,blend:false,gaps:true,labels:true,markers:true,titles:false,paper:false};
+let state=structuredClone(initial);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const mix=(a,b,t)=>a+(b-a)*t;
+const num=x=>{if(!Number.isFinite(x))throw Error('Invalid coordinate');return +x.toFixed(4)};
+const point=p=>p.map(num).join(' ');
+const {sin,cos,PI,hypot}=Math;
 
-  <!-- Top Header & Export Bar -->
-  <header class="h-14 bg-white border-b border-slate-200 px-4 flex items-center justify-between gap-2 shrink-0 z-20 shadow-xs">
-    <div class="flex items-center gap-2.5 min-w-0">
-      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-sm shrink-0">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-          <path d="M3 8h5c3 0 4 8 8 8h5" />
-          <path d="M3 16h5c3 0 4-8 8-8h5" opacity="0.55" />
-        </svg>
-      </div>
-      <div class="truncate">
-        <h1 class="text-sm font-bold text-slate-900 leading-tight tracking-tight truncate">Meiotic Crossover Diagram Studio</h1>
-        <p class="text-[11px] text-slate-500 leading-tight truncate">C¹-Continuous Pachytene &amp; Diakinesis Vector SVG</p>
-      </div>
-    </div>
+// Each event separates two intervals. A crossover swaps tails. A break
+// starts two new products on the selected lanes, regardless of ancestry.
+function topology(s){
+ const events=s.events.slice(),split=s.fission==='A'?0:2;
+ const products=lanes.slice();
+ let at=-1;
+ if(s.fission){
+  at=events.filter(([p])=>p<s.breakpoint).length;
+  if(events[at]?.[0]===s.breakpoint)throw Error('Breakpoint coincides with a crossover');
+  events.splice(at,0,[s.breakpoint]);
+  products.push(lanes[split]+'′',lanes[split+1]+'′');
+ }
+ const intervals=[[0,1,2,3]];
+ for(const [,a,b] of events){
+  const next=intervals.at(-1).slice();
+  if(a===undefined)next.splice(split,2,4,5);
+  else [next[a],next[b]]=[next[b],next[a]];
+  intervals.push(next);
+ }
+ return {events,intervals,products,at,split};
+}
 
-    <!-- Center: Trace Chromatid Toolbar & Layout Toggle -->
-    <div class="hidden xl:flex items-center gap-3">
-      <div class="flex items-center gap-1 bg-slate-100 px-2 py-1 rounded-lg border border-slate-200/80">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-1">Trace:</span>
-        <button data-trace-btn="ALL" class="trace-btn px-2 py-0.5 text-xs font-semibold rounded bg-slate-900 text-white transition">All</button>
-        <button data-trace-btn="A1" class="trace-btn px-2 py-0.5 text-xs font-mono font-semibold rounded text-slate-600 hover:bg-white transition">A1</button>
-        <button data-trace-btn="A2" class="trace-btn px-2 py-0.5 text-xs font-mono font-semibold rounded text-slate-600 hover:bg-white transition">A2</button>
-        <button data-trace-btn="B1" class="trace-btn px-2 py-0.5 text-xs font-mono font-semibold rounded text-slate-600 hover:bg-white transition">B1</button>
-        <button data-trace-btn="B2" class="trace-btn px-2 py-0.5 text-xs font-mono font-semibold rounded text-slate-600 hover:bg-white transition">B2</button>
-      </div>
-
-      <div class="flex items-center bg-slate-100 rounded-lg p-0.5 border border-slate-200/80">
-        <button id="btn-layout-stack" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-white text-blue-700 shadow-xs transition">Stacked</button>
-        <button id="btn-layout-side" class="px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition">Side-by-Side</button>
-      </div>
-    </div>
-
-    <!-- Right Export Actions -->
-    <div class="flex items-center gap-1.5 shrink-0">
-      <button id="btn-hdr-pachytene" class="hidden md:flex px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:border-slate-300 transition items-center gap-1">
-        <span>Pachytene SVG</span>
-      </button>
-      <button id="btn-hdr-diakinesis" class="hidden md:flex px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:border-slate-300 transition items-center gap-1">
-        <span>Diakinesis SVG</span>
-      </button>
-      <button id="btn-copy-svg" class="px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:border-slate-300 transition flex items-center gap-1.5 shadow-xs">
-        <svg class="w-3.5 h-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-        <span class="hidden sm:inline">Copy Combined</span>
-      </button>
-      <button id="btn-download-combined" class="px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition flex items-center gap-1.5 shadow-sm">
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        <span>Combined SVG</span>
-      </button>
-    </div>
-  </header>
-
-  <!-- Main Workspace -->
-  <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
-
-    <!-- Left Control Sidebar -->
-    <aside class="w-full lg:w-80 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 overflow-y-auto shrink-0 p-4 space-y-5 z-10">
-
-      <!-- One-Click Presets -->
-      <section>
-        <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Bivalent Presets</h2>
-        <div class="grid grid-cols-2 gap-1.5">
-          <button data-preset="0" class="preset-btn px-2.5 py-1.5 text-left text-xs rounded-lg border border-slate-200 hover:border-blue-400 hover:bg-blue-50/50 transition">
-            <div class="font-semibold text-slate-800">0 CO</div>
-            <div class="text-[10px] text-slate-500">Univalents</div>
-          </button>
-          <button data-preset="1" class="preset-btn px-2.5 py-1.5 text-left text-xs rounded-lg border border-slate-200 hover:border-blue-400 hover:bg-blue-50/50 transition">
-            <div class="font-semibold text-slate-800">1 CO</div>
-            <div class="text-[10px] text-slate-500">Rod / Cruciform</div>
-          </button>
-          <button data-preset="2-terminal" class="preset-btn px-2.5 py-1.5 text-left text-xs rounded-lg border border-slate-200 hover:border-blue-400 hover:bg-blue-50/50 transition">
-            <div class="font-semibold text-slate-800">2 CO — Ring</div>
-            <div class="text-[10px] text-slate-500">Terminal (22%, 78%)</div>
-          </button>
-          <button data-preset="2-internal" class="preset-btn px-2.5 py-1.5 text-left text-xs rounded-lg border border-slate-200 hover:border-blue-400 hover:bg-blue-50/50 transition">
-            <div class="font-semibold text-slate-800">2 CO — Ring</div>
-            <div class="text-[10px] text-slate-500">Internal (32%, 68%)</div>
-          </button>
-          <button data-preset="3" class="preset-btn px-2.5 py-1.5 text-left text-xs rounded-lg border border-slate-200 hover:border-blue-400 hover:bg-blue-50/50 transition">
-            <div class="font-semibold text-slate-800">3 CO — Chain</div>
-            <div class="text-[10px] text-slate-500">2-Ring Chain</div>
-          </button>
-          <button data-preset="3-strand" class="preset-btn px-2.5 py-1.5 text-left text-xs rounded-lg border border-slate-200 hover:border-blue-400 hover:bg-blue-50/50 transition">
-            <div class="font-semibold text-slate-800">3 CO — 3-Strand</div>
-            <div class="text-[10px] text-slate-500">Multi-Chromatid</div>
-          </button>
-        </div>
-      </section>
-
-      <hr class="border-slate-100" />
-
-      <!-- Crossovers Section -->
-      <section>
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Crossovers (<span id="co-count-badge">2</span>)</h2>
-          <button id="btn-quick-add-co" class="text-[11px] font-semibold text-blue-600 hover:text-blue-800 transition">+ Quick Add</button>
-        </div>
-        <button id="btn-open-co-modal" class="w-full py-2 px-3 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg shadow-xs transition flex items-center justify-center gap-2 mb-2.5">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-          Manage Crossovers...
-        </button>
-        <div id="sidebar-co-list" class="space-y-1.5 max-h-40 overflow-y-auto pr-0.5"></div>
-      </section>
-
-      <hr class="border-slate-100" />
-
-      <!-- Geometry & Dimensions -->
-      <section class="space-y-3">
-        <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Geometry &amp; Dimensions</h2>
-
-        <div>
-          <div class="flex justify-between items-center mb-1">
-            <label for="inp-length" class="text-xs font-medium text-slate-700">Chromosome Length</label>
-            <input id="num-length" type="number" min="320" max="720" step="10" value="520" class="w-16 text-right text-xs font-mono border border-slate-200 rounded px-1.5 py-0.5 focus:outline-none focus:border-blue-500" />
-          </div>
-          <input id="inp-length" type="range" min="320" max="720" step="10" value="520" class="w-full h-1.5 cursor-pointer" />
-        </div>
-
-        <div>
-          <div class="flex justify-between items-center mb-1">
-            <label for="inp-width" class="text-xs font-medium text-slate-700">Chromatid Width (w)</label>
-            <input id="num-width" type="number" min="10" max="30" step="1" value="18" class="w-16 text-right text-xs font-mono border border-slate-200 rounded px-1.5 py-0.5 focus:outline-none focus:border-blue-500" />
-          </div>
-          <input id="inp-width" type="range" min="10" max="30" step="1" value="18" class="w-full h-1.5 cursor-pointer" />
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <div class="flex justify-between items-center mb-1">
-              <label for="inp-sister-gap" class="text-xs font-medium text-slate-700">Sister Gap</label>
-              <span id="val-sister-gap" class="text-[11px] font-mono text-slate-500">3px</span>
-            </div>
-            <input id="inp-sister-gap" type="range" min="1" max="10" step="0.5" value="3" class="w-full h-1.5 cursor-pointer" />
-          </div>
-          <div>
-            <div class="flex justify-between items-center mb-1">
-              <label for="inp-homolog-gap" class="text-xs font-medium text-slate-700">Homolog Gap</label>
-              <span id="val-homolog-gap" class="text-[11px] font-mono text-slate-500">36px</span>
-            </div>
-            <input id="inp-homolog-gap" type="range" min="16" max="70" step="2" value="36" class="w-full h-1.5 cursor-pointer" />
-          </div>
-        </div>
-      </section>
-
-      <hr class="border-slate-100" />
-
-      <!-- Colors & Style -->
-      <section class="space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Chromatid Colors</h2>
-          <label class="flex items-center gap-1.5 text-[11px] text-slate-600 cursor-pointer">
-            <input id="chk-sync-sisters" type="checkbox" checked class="rounded text-blue-600 focus:ring-blue-500" />
-            <span>Link Sister Colors</span>
-          </label>
-        </div>
-
-        <!-- 5 Palettes -->
-        <div class="grid grid-cols-5 gap-1.5">
-          <button data-palette="classic" class="palette-btn py-1.5 px-1 rounded border border-slate-200 hover:border-slate-400 flex items-center justify-center gap-0.5 transition" title="Classic Blue & Periwinkle">
-            <span class="w-2.5 h-2.5 rounded-full bg-[#1D80F5]"></span>
-            <span class="w-2.5 h-2.5 rounded-full bg-[#C9CEFA]"></span>
-          </button>
-          <button data-palette="gold-lavender" class="palette-btn py-1.5 px-1 rounded border border-slate-200 hover:border-slate-400 flex items-center justify-center gap-0.5 transition" title="Gold & Lavender">
-            <span class="w-2.5 h-2.5 rounded-full bg-[#D99100]"></span>
-            <span class="w-2.5 h-2.5 rounded-full bg-[#C77FB0]"></span>
-          </button>
-          <button data-palette="teal-coral" class="palette-btn py-1.5 px-1 rounded border border-slate-200 hover:border-slate-400 flex items-center justify-center gap-0.5 transition" title="Teal & Coral">
-            <span class="w-2.5 h-2.5 rounded-full bg-[#0D9488]"></span>
-            <span class="w-2.5 h-2.5 rounded-full bg-[#F43F5E]"></span>
-          </button>
-          <button data-palette="indigo-amber" class="palette-btn py-1.5 px-1 rounded border border-slate-200 hover:border-slate-400 flex items-center justify-center gap-0.5 transition" title="Indigo & Amber">
-            <span class="w-2.5 h-2.5 rounded-full bg-[#4F46E5]"></span>
-            <span class="w-2.5 h-2.5 rounded-full bg-[#F59E0B]"></span>
-          </button>
-          <button data-palette="slate-emerald" class="palette-btn py-1.5 px-1 rounded border border-slate-200 hover:border-slate-400 flex items-center justify-center gap-0.5 transition" title="Slate & Emerald">
-            <span class="w-2.5 h-2.5 rounded-full bg-[#334155]"></span>
-            <span class="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span>
-          </button>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <label class="flex items-center justify-between p-1.5 rounded-lg border border-slate-200 bg-slate-50/50 cursor-pointer">
-            <span class="text-xs font-medium text-slate-700">A1 <span class="text-[10px] text-slate-400">(Top)</span></span>
-            <input id="col-A1" type="color" value="#1D80F5" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent p-0" />
-          </label>
-          <label class="flex items-center justify-between p-1.5 rounded-lg border border-slate-200 bg-slate-50/50 cursor-pointer">
-            <span class="text-xs font-medium text-slate-700">A2 <span class="text-[10px] text-slate-400">(Inner)</span></span>
-            <input id="col-A2" type="color" value="#1D80F5" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent p-0" />
-          </label>
-          <label class="flex items-center justify-between p-1.5 rounded-lg border border-slate-200 bg-slate-50/50 cursor-pointer">
-            <span class="text-xs font-medium text-slate-700">B1 <span class="text-[10px] text-slate-400">(Inner)</span></span>
-            <input id="col-B1" type="color" value="#C9CEFA" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent p-0" />
-          </label>
-          <label class="flex items-center justify-between p-1.5 rounded-lg border border-slate-200 bg-slate-50/50 cursor-pointer">
-            <span class="text-xs font-medium text-slate-700">B2 <span class="text-[10px] text-slate-400">(Bot)</span></span>
-            <input id="col-B2" type="color" value="#C9CEFA" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent p-0" />
-          </label>
-        </div>
-
-        <!-- Crossover Transition Style -->
-        <div>
-          <label class="text-xs font-medium text-slate-700 block mb-1.5">Transition Style</label>
-          <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-lg">
-            <button data-transition="abrupt" class="trans-btn py-1 text-[11px] font-semibold rounded-md bg-white text-blue-700 shadow-xs transition">Abrupt</button>
-            <button data-transition="gradient" class="trans-btn py-1 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition">Gradient</button>
-          </div>
-        </div>
-      </section>
-
-      <hr class="border-slate-100" />
-
-      <!-- Display Toggles -->
-      <section class="space-y-2 pb-4">
-        <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Display Options</h2>
-        <label class="flex items-center justify-between text-xs text-slate-700 cursor-pointer">
-          <span>Over-Under Halo</span>
-          <input id="chk-halo" type="checkbox" checked class="rounded text-blue-600 focus:ring-blue-500" />
-        </label>
-        <label class="flex items-center justify-between text-xs text-slate-700 cursor-pointer">
-          <span>Show Labels (A1–B2)</span>
-          <input id="chk-strand-labels" type="checkbox" checked class="rounded text-blue-600 focus:ring-blue-500" />
-        </label>
-        <label class="flex items-center justify-between text-xs text-slate-700 cursor-pointer">
-          <span>Show Chiasma Dots</span>
-          <input id="chk-markers" type="checkbox" checked class="rounded text-blue-600 focus:ring-blue-500" />
-        </label>
-      </section>
-    </aside>
-
-    <!-- Main Dual-Canvas Workspace -->
-    <main id="workspace-root" class="flex-1 dot-grid overflow-auto p-4 sm:p-6 flex flex-col">
-      <!-- Compact Trace Bar (visible on <xl screens) -->
-      <div class="flex xl:hidden items-center justify-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 mb-4 shadow-xs">
-        <span class="text-[10px] font-bold uppercase text-slate-500 mr-1">Trace:</span>
-        <button data-trace-btn="ALL" class="trace-btn px-2 py-0.5 text-xs font-semibold rounded bg-slate-900 text-white">All</button>
-        <button data-trace-btn="A1" class="trace-btn px-2 py-0.5 text-xs font-mono font-semibold rounded text-slate-600">A1</button>
-        <button data-trace-btn="A2" class="trace-btn px-2 py-0.5 text-xs font-mono font-semibold rounded text-slate-600">A2</button>
-        <button data-trace-btn="B1" class="trace-btn px-2 py-0.5 text-xs font-mono font-semibold rounded text-slate-600">B1</button>
-        <button data-trace-btn="B2" class="trace-btn px-2 py-0.5 text-xs font-mono font-semibold rounded text-slate-600">B2</button>
-      </div>
-
-      <div id="canvas-grid" class="grid grid-cols-1 gap-5 m-auto w-full max-w-5xl transition-all duration-200">
-
-        <!-- Pachytene Card -->
-        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm flex flex-col overflow-hidden">
-          <div class="px-4 py-2.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/60">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-blue-500"></span>
-              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Pachytene</h3>
-              <span class="text-[11px] text-slate-400 hidden sm:inline">— Hover or click any chromatid to trace end-to-end</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <div class="flex items-center bg-white border border-slate-200 rounded-md p-0.5 text-[11px]">
-                <button data-pzoom="100" class="pzoom-btn px-2 py-0.5 rounded font-semibold bg-blue-50 text-blue-700 transition">100%</button>
-                <button data-pzoom="200" class="pzoom-btn px-2 py-0.5 rounded font-medium text-slate-600 hover:text-slate-900 transition">200%</button>
-                <button data-pzoom="400" class="pzoom-btn px-2 py-0.5 rounded font-medium text-slate-600 hover:text-slate-900 transition">400%</button>
-              </div>
-              <button id="btn-reset-pachy" class="px-2 py-1 text-[11px] font-medium text-slate-600 hover:text-slate-900 bg-white border border-slate-200 hover:border-slate-300 rounded-md transition">Reset</button>
-              <button id="btn-dl-pachytene" class="px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:text-blue-700 bg-white border border-slate-200 hover:border-blue-300 rounded-md transition flex items-center gap-1">
-                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                SVG
-              </button>
-            </div>
-          </div>
-          <div class="flex-1 p-5 flex items-center justify-center min-h-[210px] overflow-auto">
-            <div id="pachytene-container" class="svg-stage-container origin-center transition-transform duration-150"></div>
-          </div>
-        </div>
-
-        <!-- Diakinesis Card -->
-        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm flex flex-col overflow-hidden">
-          <div class="px-4 py-2.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/60">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
-              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Diakinesis</h3>
-              <span id="diakinesis-subtitle" class="text-[11px] text-slate-400 hidden sm:inline">— Ring Bivalent (2 CO)</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <div class="flex items-center bg-white border border-slate-200 rounded-md p-0.5 text-[11px]">
-                <button data-zoom="100" class="zoom-btn px-2 py-0.5 rounded font-semibold bg-blue-50 text-blue-700 transition">100%</button>
-                <button data-zoom="200" class="zoom-btn px-2 py-0.5 rounded font-medium text-slate-600 hover:text-slate-900 transition">200%</button>
-                <button data-zoom="400" class="zoom-btn px-2 py-0.5 rounded font-medium text-slate-600 hover:text-slate-900 transition">400%</button>
-                <button data-zoom="800" class="zoom-btn px-2 py-0.5 rounded font-medium text-slate-600 hover:text-slate-900 transition">800%</button>
-              </div>
-              <button id="btn-reset-view" class="px-2 py-1 text-[11px] font-medium text-slate-600 hover:text-slate-900 bg-white border border-slate-200 hover:border-slate-300 rounded-md transition" title="Reset Zoom &amp; Pan">Reset</button>
-              <button id="btn-dl-diakinesis" class="px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:text-blue-700 bg-white border border-slate-200 hover:border-blue-300 rounded-md transition flex items-center gap-1">
-                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                SVG
-              </button>
-            </div>
-          </div>
-          <div id="diakinesis-viewport" class="relative flex-1 p-6 flex items-center justify-center min-h-[340px] max-h-[540px] overflow-hidden">
-            <div id="diakinesis-container" class="svg-stage-container origin-center will-change-transform"></div>
-            <div class="pointer-events-none absolute bottom-2 right-3 text-[10px] text-slate-400 bg-white/85 backdrop-blur-xs px-2 py-0.5 rounded border border-slate-200/70">
-              Drag to pan · Zoom up to 800% to inspect chiasma junctions
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </main>
-  </div>
-
-  <!-- Manage Crossovers Modal -->
-  <div id="co-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl max-h-[85vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-        <div>
-          <h3 class="text-sm font-bold text-slate-900">Manage Crossovers</h3>
-          <p class="text-xs text-slate-500">Define 0 or more crossovers (5%–95%) and participating chromatids from each homolog.</p>
-        </div>
-        <button id="btn-close-co-modal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <div id="modal-co-list" class="p-5 overflow-y-auto space-y-3 flex-1 bg-slate-50/50"></div>
-      <div class="px-5 py-3.5 border-t border-slate-100 bg-white flex items-center justify-between">
-        <button id="btn-modal-add-co" class="px-3.5 py-2 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition flex items-center gap-1.5">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
-          Add Crossover
-        </button>
-        <div class="flex items-center gap-2">
-          <button id="btn-modal-clear-co" class="px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-lg transition">Clear All</button>
-          <button id="btn-modal-done" class="px-4 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition">Done</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-all duration-200 translate-y-2 z-50 flex items-center gap-2">
-    <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-    <span id="toast-msg">Copied to clipboard</span>
-  </div>
-
-  <script>
-    /**
-     * =========================================================================
-     * MEIOTIC CROSSOVER DIAGRAM STUDIO — SELF-CONTAINED VECTOR SVG ENGINE
-     * =========================================================================
-     */
-
-    const state = {
-      length: 520,
-      width: 18,
-      sisterGap: 3,
-      homologGap: 36,
-      colors: {
-        A1: '#1D80F5',
-        A2: '#1D80F5',
-        B1: '#C9CEFA',
-        B2: '#C9CEFA'
-      },
-      syncSisters: true,
-      transitionStyle: 'abrupt', // 'abrupt' | 'gradient'
-      showHalo: true,
-      showMarkers: true,
-      showStrandLabels: true,
-      pachyZoom: 100,
-      diakZoom: 100,
-      panX: 0,
-      panY: 0,
-      lockedTrace: 'ALL',
-      crossovers: [
-        { id: 1, pos: 22, strandA: 'A2', strandB: 'B1' },
-        { id: 2, pos: 78, strandA: 'A2', strandB: 'B1' }
-      ],
-      nextId: 3
-    };
-
-    const PALETTES = {
-      classic:         { A1: '#1D80F5', A2: '#1D80F5', B1: '#C9CEFA', B2: '#C9CEFA' },
-      'gold-lavender': { A1: '#D99100', A2: '#D99100', B1: '#C77FB0', B2: '#C77FB0' },
-      'teal-coral':    { A1: '#0D9488', A2: '#0D9488', B1: '#F43F5E', B2: '#F43F5E' },
-      'indigo-amber':  { A1: '#4F46E5', A2: '#4F46E5', B1: '#F59E0B', B2: '#F59E0B' },
-      'slate-emerald': { A1: '#334155', A2: '#334155', B1: '#10B981', B2: '#10B981' }
-    };
-
-    const PRESETS = {
-      '0': [],
-      '1': [{ pos: 50, strandA: 'A2', strandB: 'B1' }],
-      '2-terminal': [
-        { pos: 22, strandA: 'A2', strandB: 'B1' },
-        { pos: 78, strandA: 'A2', strandB: 'B1' }
-      ],
-      '2-internal': [
-        { pos: 32, strandA: 'A2', strandB: 'B1' },
-        { pos: 68, strandA: 'A2', strandB: 'B1' }
-      ],
-      '3': [
-        { pos: 20, strandA: 'A2', strandB: 'B1' },
-        { pos: 50, strandA: 'A2', strandB: 'B1' },
-        { pos: 80, strandA: 'A2', strandB: 'B1' }
-      ],
-      '3-strand': [
-        { pos: 22, strandA: 'A2', strandB: 'B1' },
-        { pos: 50, strandA: 'A1', strandB: 'B1' },
-        { pos: 78, strandA: 'A2', strandB: 'B2' }
-      ]
-    };
-
-    /** Safe numeric formatting & defensive math guards */
-    const f = (n) => (Number.isFinite(n) ? Number(n.toFixed(3)) : 0);
-    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-    const safeSqrt = (v) => Math.sqrt(Math.max(0, v));
-    const safeAcos = (v) => Math.acos(clamp(v, -1, 1));
-
-    /** Returns crossovers sorted by position with minimum spacing enforced */
-    function getSortedCOs() {
-      const sorted = [...state.crossovers].sort((a, b) => a.pos - b.pos);
-      const res = [];
-      for (let i = 0; i < sorted.length; i++) {
-        const co = { ...sorted[i] };
-        co.pos = clamp(co.pos, 5, 95);
-        if (i > 0 && co.pos - res[i - 1].pos < 6) {
-          co.pos = Math.min(95, res[i - 1].pos + 6);
-        }
-        res.push(co);
-      }
-      return res;
+// Smooth filled paths. Offset each side along the unit normal, then fit
+// short cubic Hermite spans. This also handles changes in width and twists.
+const line=(x,y,u,v)=>t=>[mix(x,u,t),mix(y,v,t)];
+const reverse=curve=>t=>curve(1-t);
+const offset=(p,v,d)=>[p[0]+v[0]*d,p[1]+v[1]*d];
+function tangent(curve,t){
+ const [x,y]=curve(t-.00001),[u,v]=curve(t+.00001),h=hypot(u-x,v-y);
+ return [(u-x)/h,(v-y)/h];
+}
+function spline(edge,n,track=()=>{}){
+ let path='',p=edge(0);
+ const control=(t,k)=>{
+  const a=edge(t-.0001),b=edge(t+.0001);
+  return offset(edge(t),[b[0]-a[0],b[1]-a[1]],k/(.0006*n));
+ };
+ for(let i=1;i<=n;i++){
+  const q=edge(i/n),a=control((i-1)/n,1),b=control(i/n,-1);
+  [q,a,b].forEach(track);
+  path+='C'+point(a)+' '+point(b)+' '+point(q);
+ }
+ return path;
+}
+function ribbon(curve,w0,w1,opts={},track=()=>{}){
+ const {steps=6,cap=0,extra=0}=opts;
+ const edge=side=>t=>{
+  const v=tangent(curve,t),normal=[-v[1],v[0]];
+  const p=offset(curve(t),normal,side*(mix(w0,w1,t*t*(3-2*t))/2+extra));
+  // A small overlap at joins avoids antialiased seams in SVG renderers.
+  return offset(p,v,.36*(t*2-1)*(cap?1-t:1));
+ };
+ const a=edge(1),b=edge(-1);
+ let s='M'+point(a(0));
+ track(a(0));
+ const side=(f,n)=>n===1? (track(f(1)),'L'+point(f(1))):spline(f,n,track);
+ s+=side(a,steps);
+ if(cap){
+  // Split terminal: the edge facing the sister extends to the tip.
+  const v=tangent(curve,1),a1=a(1),b1=b(1),k=.552285;
+  const inner=cap===1?a1:b1,outer=cap===1?b1:a1;
+  const tip=offset(inner,v,w1),c1=offset(outer,v,k*w1);
+  const c2=offset(tip,[outer[0]-inner[0],outer[1]-inner[1]],k);
+  [tip,c1,c2].forEach(track);
+  s+=cap===1?'L'+point(tip)+'C'+point(c2)+' '+point(c1)+' '+point(outer):
+             'C'+point(c1)+' '+point(c2)+' '+point(tip);
+ }else s+='L'+point(b(1));
+ track(b(1));
+ return s+side(reverse(b),steps)+'Z';
+}
+function diagram(s,stage,record){
+ const {colors,widths,lengths,gap,space}=s;
+ const {events:e,intervals:T,products,at,split}=topology(s);
+ const N=e.length;
+ const broken=i=>at>=0 && (i===split||i===split+1);
+ const W=Math.max(...widths),D=(W+gap)/2,L=Math.min(...lengths);
+ // Keep homologous loci aligned. Unequal extra lengths flank the common map.
+ const extra=i=>(lengths[i]-L)/2;
+ const defs=[],paths=[],notes=[];
+ let xmin=Infinity,ymin=Infinity,xmax=-Infinity,ymax=-Infinity,expanded=false;
+ function track([x,y]){
+  xmin=Math.min(xmin,x); xmax=Math.max(xmax,x);
+  ymin=Math.min(ymin,y); ymax=Math.max(ymax,y);
+ }
+ const id=()=>stage+'-'+defs.length;
+ // Each gap is a transparent vector cutout, local to the path below it.
+ function knockout(hole){
+  const name=id();
+  defs.push(`<clipPath id="${name}" clipPathUnits="userSpaceOnUse"><path clip-rule="evenodd" fill-rule="evenodd" d="@bounds${hole}"/></clipPath>`);
+  return name;
+ }
+ function cut(curve,i,j=i,steps=8,extra=Math.min(gap*.85,W*.15)){
+  return s.gaps?knockout(ribbon(curve,widths[i],widths[j],{steps,extra})):'';
+ }
+ function pairCuts(outer,u,inner,v,steps){
+  if(!s.gaps)return [];
+  // Offset each sister along its own normal. Hide the space between the
+  // centerlines too, so a narrow sister or wide gap can't expose the arm.
+  // Separate clips form a union even where the two ribbons cross.
+  const between='M'+point(outer(0))+spline(outer,steps)+
+                'L'+point(inner(1))+spline(reverse(inner),steps)+'Z';
+  return [cut(outer,u,u,steps,gap*.85),cut(inner,v,v,steps,gap*.85),knockout(between)];
+ }
+ function draw(interval,i,curve,opts={}){
+  const j=opts.to??i,product=T[interval][i];
+  if(i!==j && T[interval+1][j]!==product)throw Error('Disconnected exchange');
+  let fill=colors[i];
+  if(colors[i]!==colors[j]){
+   const mid=curve(.5),v=tangent(curve,.5),span=W*.68;
+   const [x,y]=offset(mid,v,-span),[u,z]=offset(mid,v,span),name=id();
+   defs.push(`<linearGradient id="${name}" gradientUnits="userSpaceOnUse" x1="${num(x)}" y1="${num(y)}" x2="${num(u)}" y2="${num(z)}"><stop offset="${s.blend?0:.5}" stop-color="${fill}"/><stop offset="${s.blend?1:.5}" stop-color="${colors[j]}"/></linearGradient>`);
+   fill='url(#'+name+')';
+  }
+  const tip=opts.cap?(opts.tip??(interval||opts.right?'right':'left')):null;
+  if(record)record({product,from:i,to:j,start:curve(0),end:curve(1),tip});
+  const d=ribbon(curve,widths[i],widths[j],opts,track);
+  let svg=`<path data-product="${products[product]}" data-lane="${lanes[i]}" data-interval="${interval}"${i!==j?' data-to="'+lanes[j]+'"':''}${tip?' data-end="'+tip+'"':''} fill="${fill}" d="${d}"/>`;
+  for(const clip of opts.clips||[])if(clip)svg='<g clip-path="url(#'+clip+')">'+svg+'</g>';
+  paths.push({svg,z:opts.z||0});
+ }
+ function straight(interval,i,x,y,u,v,opts={}){
+  if(hypot(x-u,y-v)>.0001)draw(interval,i,line(x,y,u,v),{steps:1,...opts});
+ }
+ const font=clamp(W*.77,11,17);
+ function text(x,y,str,size=font,fill='#52627a',weight=500){
+  const half=size*str.length*.33;
+  track([x-half,y-size]);track([x+half,y+size*.35]);
+  notes.push(`<text x="${num(x)}" y="${num(y)}" text-anchor="middle" font-family="Arial, sans-serif" font-size="${num(size)}" font-weight="${weight}" fill="${fill}">${str}</text>`);
+ }
+ function markers(points){
+  if(!s.markers)return;
+  const base=ymin;
+  points.forEach(([x,y,event],k)=>{
+   const index=event??k;
+   const r=Math.min(3.1,W*.157);
+   const spacing=Math.min(x-(points[k-1]?.[0]??-Infinity),(points[k+1]?.[0]??Infinity)-x);
+   const label=(index===at?'Break ':'')+e[index][0]+'%';
+   const size=Math.min(font,spacing/(.64*label.length+.45));
+   if(y!==null&&stage!=='d')notes.push(`<circle cx="${num(x)}" cy="${num(y)}" r="${num(r)}" fill="#36455d" stroke="#fff" stroke-width="1.2"/>`);
+   text(x,base-font*.95,label,size,index===at?'#923f98':'#53627b',550);
+   notes.push(`<path d="M${num(x)} ${num(base-font*.66)}v${num(font*.46)}" stroke="#98a6bc" stroke-width="1.35"/>`);
+  });
+ }
+ function minSize(x,m){
+  if(x<m-.001)expanded=true;
+  return Math.max(m,x);
+ }
+ function paired(pachy){
+  const h=pachy?space:Math.max(space*1.8,W*3.6);
+  const ys=[-h/2-W*1.5-gap,-h/2-W/2,h/2+W/2,h/2+W*1.5+gap];
+  const crosses=[];
+  let prev=0,prevHalf=0,x=0;
+  for(const [p,a,b] of e){
+   const half=a===undefined?W*1.6:Math.max(W*1.68,Math.sqrt(1.48*(ys[b]-ys[a])*W));
+   x+=minSize((p-prev)*L/100,half+(prevHalf?prevHalf:W)+W*.19);
+   crosses.push({x,half,a,b});
+   prev=p;prevHalf=half;
+  }
+  const end=x+minSize((100-prev)*L/100,prevHalf+W*1.19);
+  for(let i=0;i<4;i++){
+   const y=ys[i],start=-extra(i),stop=end+extra(i);
+   let left=start+widths[i];
+   for(let k=0;k<=N;k++){
+    const right=k===N?stop-widths[i]:crosses[k].x-crosses[k].half;
+    const side=i%2?-1:1;
+    if(!N){
+     straight(0,i,end/2,y,left,y,{cap:-side});
+     straight(0,i,end/2,y,right,y,{cap:side,right:true});
+    }else if(k===0)straight(0,i,right,y,left,y,{cap:-side});
+    else straight(k,i,left,y,right,y,{cap:k===N?side:0});
+    if(k<N)left=crosses[k].x+crosses[k].half;
+   }
+   if(s.labels){
+    const size=Math.min(W*.8,font);
+    text(start-1.56*size,y+size*.34,lanes[i],size,'#56647b',600);
+   }
+  }
+  crosses.forEach(({x,half,a,b},k)=>{
+   if(k===at){
+    for(let i=0;i<4;i++){
+     const y=ys[i],side=i%2?-1:1,span=W*.42+widths[i];
+     if(broken(i)){
+      straight(k,i,x-half,y,x-span,y,{cap:side,tip:'break-left'});
+      straight(k+1,i,x+half,y,x+span,y,{cap:-side,tip:'break-right'});
+     }else straight(k,i,x-half,y,x+half,y);
     }
-
-    /**
-     * Computes segment-by-segment logical chromatid identity across all crossovers.
-     * segs[s][laneKey] = { id: 'A1'|'A2'|'B1'|'B2', col: laneColor }
-     */
-    function computeTopology(cos) {
-      const segs = [];
-      let cur = {
-        A1: { id: 'A1', col: state.colors.A1 },
-        A2: { id: 'A2', col: state.colors.A2 },
-        B1: { id: 'B1', col: state.colors.B1 },
-        B2: { id: 'B2', col: state.colors.B2 }
-      };
-      segs.push({ A1: { ...cur.A1 }, A2: { ...cur.A2 }, B1: { ...cur.B1 }, B2: { ...cur.B2 } });
-
-      for (const co of cos) {
-        const next = { A1: { ...cur.A1 }, A2: { ...cur.A2 }, B1: { ...cur.B1 }, B2: { ...cur.B2 } };
-        const tmpId = next[co.strandA].id;
-        next[co.strandA].id = next[co.strandB].id;
-        next[co.strandB].id = tmpId;
-        segs.push(next);
-        cur = next;
-      }
-      return segs;
+    return;
+   }
+   const exchange=(i,j)=>t=>[x+half*(2*t-1),mix(ys[i],ys[j],t*t*(3-2*t))];
+   const up=exchange(b,a),down=exchange(a,b);
+   const clips=[cut(up,b,a,16),cut(down,a,b,16)];
+   for(let i=0;i<4;i++)if(i!==a&&i!==b)
+    straight(k,i,x-half,ys[i],x+half,ys[i],{clips:i>a&&i<b?clips:[]});
+   draw(k,a,down,{to:b,steps:16,clips:[clips[0]],z:1});
+   draw(k,b,up,{to:a,steps:16,z:2});
+  });
+  markers(crosses.map(o=>[o.x,null]));
+ }
+ // Each group of chiasmata on one side is a rod or a ring chain. At
+ // its open end, keep the intact pair horizontal for the shared bridge.
+ const dots=[],ports=[];
+ const open=at>0&&at<N-1;
+ const bridgeSpan=open?minSize((e[at+1][0]-e[at-1][0])*L/100,2*D+W*7):0;
+ function arm(k,right,i){
+  const edge=right?k+1:k;
+  const cutHere=broken(i)&&edge===(right?at:at+1);
+  const end=cutHere?s.breakpoint:(right?100:0);
+  return {length:Math.abs(e[k][0]-end)*L/100+(cutHere?0:extra(i)),
+   tip:cutHere?(right?'break-left':'break-right'):(right?'right':'left')};
+ }
+ function rod(k,join){
+  const [pos,a,b]=e[k],aa=1-a,bb=5-b;
+  const r=W*.95,c=D+r,flip=join?join<0:pos>50;
+  const x=join<0?bridgeSpan:0;
+  // Mirror the rod to put the intact homolog on the connecting side.
+  const mirror=join?join*(split===0?1:-1):1;
+  for(const [side,sy,i,j] of [[-1,-1,aa,aa],[1,-1,a,b],[-1,1,b,a],[1,1,bb,bb]]){
+   const sx=side*mirror;
+   const v=arm(k,flip,i),h=arm(k,!flip,j);
+   const vLen=minSize(v.length,c+W*1.12);
+   straight(k+Number(flip),i,x+sx*D,sy*c,x+sx*D,sy*(vLen-widths[i]),{cap:sx*sy,tip:v.tip});
+   if(join===sx){
+    if(sy<0)ports.push({x:x+sx*c,top:j});
+   }else{
+    const hLen=minSize(h.length,c+W*1.12);
+    straight(k+Number(!flip),j,x+sx*c,sy*D,x+sx*(hLen-widths[j]),sy*D,{cap:-sx*sy,tip:h.tip});
+   }
+   const bend=t=>[x+sx*(c-r*cos(t*PI/2)),sy*(c-r*sin(t*PI/2))];
+   draw(k,flip?j:i,flip?reverse(bend):bend,{to:flip?i:j});
+  }
+  if(join)dots.push([x,0,k]);
+  else if(s.markers){
+   notes.push(`<circle cx="0" cy="0" r="${num(.15*W)}" fill="#36455d"/>`);
+   text(c+font*1.95,-c,pos+'%');
+  }
+ }
+ function rings(first,last,join){
+  const r=.88*W,c=D+r,turn=D+1.04*W;
+  const clearance=D+W*.74;
+  const minR=c+hypot(c,turn+clearance+W*.16);
+  const rings=[];
+  let center=0;
+  for(let k=first+1;k<=last;k++){
+   const nominal=(e[k][0]-e[k-1][0])*L/(100*PI);
+   // Compress the range below the physical clearance limit continuously.
+   // Even in a tight chain, longer intervals still make larger loops.
+   const R=minSize(nominal,minR+nominal*(last===first+1 ? .17 : .52));
+   let beta;
+   if(k>first+1){
+    const prev=rings.at(-1).R,small=Math.min(R,prev);
+    const span=prev+R-2*D;
+    // Leave room for the outside fillet on the smaller of the two rings.
+    const cosine=Math.min(span/(prev+R+2*c),Math.sqrt((small-D)/(small+D+r))*.997);
+    beta=Math.acos(cosine);
+    center+=span/cosine;
+   }
+   rings.push({R,x:center,beta,left:{},right:{},underpasses:[]});
+  }
+  if(join){
+   const shift=join>0?-(center+rings.at(-1).R):bridgeSpan+rings[0].R;
+   for(const ring of rings)ring.x+=shift;
+  }
+  // A port records which sister is outside on each half of the ring.
+  // At a bridge the intact homolog faces outward. For an isolated
+  // fragment put the shortened arm on the outside so its tip is visible.
+  const outwardA=at<0||(join?split===2:split===0);
+  function terminal(right){
+   const ring=right?rings.at(-1):rings[0],{R,x}=ring;
+   const port=right?ring.right:ring.left,k=right?last:first,interval=right?last+1:first;
+   const sx=right?1:-1,[,a,b]=e[k],aa=1-a,bb=5-b;
+   const ao=Math.asin(c/(R+c)),ai=Math.asin(c/(R-c));
+   const fo=(R+c)*cos(ao),fi=(R-c)*cos(ai);
+   Object.assign(port,{outer:outwardA?[aa,b]:[a,bb],ao,ai});
+   dots.push([x+sx*R,0,k]);
+   for(const [sy,i,j] of [[-1,aa,aa],[1,a,b],[-1,b,a],[1,bb,bb]]){
+    const out=(i<2)===outwardA;
+    const f=out?fo:fi,h=PI/2+(out?-ao:ai);
+    const bend=t=>[x+sx*(f+(out?-1:1)*r*sin(t*h)),sy*(c-r*cos(t*h))];
+    draw(k,right?j:i,right?reverse(bend):bend,{to:right?i:j,steps:8,z:2});
+    if(out){
+     if(sx===join){
+      if(sy<0)ports.push({x:x+sx*fo,top:i});
+     }else{
+      const {length,tip}=arm(k,right,i);
+      const end=minSize(length,fo-R+W*1.16);
+      straight(interval,i,x+sx*fo,sy*D,x+sx*(R+end-widths[i]),sy*D,{cap:-sx*sy,tip});
+     }
     }
-
-    /**
-     * =========================================================================
-     * CORE SVG PRIMITIVE & SINGLE-PATH MERGING ENGINE
-     * =========================================================================
-     */
-
-    function primLine(x0, y0, x1, y1, color, strandId) {
-      return { type: 'L', x0, y0, x1, y1, color, strandId };
+   }
+   // Both sisters follow concentric turns. Long ends pass under the
+   // lower pair together, including the space between those two lanes.
+   const origin=x+sx*fi;
+   const inward=outwardA?[b,bb]:[aa,a];
+   const lengthsIn=inward.map(i=>minSize(arm(k,right,i).length-(R-fi),W*1.16));
+   const room=fi-clearance,need=Math.max(...lengthsIn);
+   const bend=need>Math.max(room,turn*PI/2+W);
+   const run=bend?Math.max(.08*W,Math.min(room-turn,Math.min(...lengthsIn)-turn*PI/2-W*1.15)):0;
+   const tx=origin-sx*run;
+   const mid=Math.abs(tx-sx*turn-x);
+   const near=Math.sqrt(Math.max(0,(R-D-W/2)**2-(mid+D+W/2)**2));
+   const far=Math.sqrt(Math.max(0,(R+D+W/2)**2-Math.max(0,mid-D-W/2)**2));
+   for(const [n,i] of inward.entries()){
+    const sy=n?1:-1,y=sy*D;
+    const base={z:-2,cap:sx*sy,tip:arm(k,right,i).tip};
+    if(!bend){
+     const total=Math.min(lengthsIn[n],fi-W*.14);
+     straight(interval,i,origin,y,origin-sx*(total-widths[i]),y,base);
+     continue;
     }
-
-    function primArc(cx, cy, r, a0, a1, color, strandId) {
-      const safeR = Math.max(0.5, r);
-      const x0 = cx + safeR * Math.cos(a0);
-      const y0 = cy + safeR * Math.sin(a0);
-      const x1 = cx + safeR * Math.cos(a1);
-      const y1 = cy + safeR * Math.sin(a1);
-      const delta = a1 - a0;
-      const sweep = delta >= 0 ? 1 : 0;
-      const largeArc = Math.abs(delta) > Math.PI ? 1 : 0;
-      return { type: 'A', cx, cy, r: safeR, a0, a1, x0, y0, x1, y1, sweep, largeArc, color, strandId };
+    const radius=turn-sy*D,vx=tx-sx*radius;
+    straight(interval,i,origin,y,tx,y,{z:-2});
+    draw(interval,i,t=>[tx-sx*radius*sin(t*PI/2),turn-radius*cos(t*PI/2)],{z:-2});
+    let end=turn+minSize(lengthsIn[n]-run-turn*PI/2,W*1.06);
+    if(end>near-gap)end=minSize(end,far+W*1.32);
+    // The far junction determines whether the lower sisters twist.
+    // Wait until both ports are known before clipping the vertical arm.
+    ring.underpasses.push(clips=>straight(interval,i,vx,turn,vx,end-widths[i],{...base,clips}));
+   }
+  }
+  terminal(false);
+  for(let k=first+1;k<last;k++){
+   const left=rings[k-first-1],right=rings[k-first],[,a,b]=e[k],aa=1-a,bb=5-b;
+   // The common internal tangents give a real X, even for unequal rings.
+   const beta=right.beta;
+   const ends=[];
+   for(const [ring,sx,port] of [[left,1,left.right],[right,-1,right.left]]){
+    const {R,x}=ring;
+    Object.assign(port,{outer:[aa,bb],ao:beta,ai:beta});
+    ends.push([x+sx*(R-D)*cos(beta),(R-D)*sin(beta)]);
+   }
+   const [[x1,y1],[x2,y2]]=ends;
+   const xc=x1+y1*Math.tan(beta),h=(2*D+r)/sin(beta);
+   // Parallel offsets of the X arms meet a common tangent circular fillet.
+   for(const [sy,i] of [[-1,aa],[1,bb]]){
+    for(const [u,v,dir] of [[x1,y1,1],[x2,y2,-1]]){
+     straight(k,i,u+dir*2*D*cos(beta),sy*(v+2*D*sin(beta)),
+       xc-dir*r*cos(beta),sy*(h-r*sin(beta)));
     }
-
-    /** Extends the end of a primitive by `ext` px along its exact tangent to prevent anti-aliasing cracks */
-    function extendPrimEnd(p, ext) {
-      if (p.type === 'L') {
-        const dx = p.x1 - p.x0;
-        const dy = p.y1 - p.y0;
-        const len = Math.hypot(dx, dy);
-        if (len < 1e-4) return p;
-        return {
-          ...p,
-          x1: p.x1 + (dx / len) * ext,
-          y1: p.y1 + (dy / len) * ext
-        };
-      }
-      if (p.type === 'A') {
-        const dir = p.sweep === 1 ? 1 : -1;
-        const newA1 = p.a1 + dir * (ext / p.r);
-        return primArc(p.cx, p.cy, p.r, p.a0, newA1, p.color, p.strandId);
-      }
-      return p;
+    draw(k,i,t=>[xc-r*cos(mix(beta,PI-beta,t)),sy*(h-r*sin(mix(beta,PI-beta,t)))]);
+   }
+   const up=line(x1,y1,x2,-y2),down=line(x1,-y1,x2,y2);
+   // Endpoints can be asymmetric. Put the color boundary at y=0.
+   const t0=y1/(y1+y2),half=Math.min(t0,1-t0)*.98;
+   function bridge(curve,i,j,z,clips){
+    const from=curve(t0-half),to=curve(t0+half);
+    straight(k,i,...curve(0),...from,{z,clips});
+    draw(k,i,line(...from,...to),{to:j,z,clips,steps:3});
+    straight(k+1,j,...to,...curve(1),{z,clips});
+   }
+   bridge(down,a,b,2,[cut(up,b,a,3)]);
+   bridge(up,b,a,3,[]);
+   dots.push([up(t0)[0],null,k]);
+  }
+  terminal(true);
+  rings.forEach(({x,R,left,right,underpasses},k)=>{
+   for(let h=0;h<2;h++){
+    const sy=h?1:-1,u=left.outer[h],v=h?5-u:1-u;
+    const twist=u!==right.outer[h];
+    function strand(sign){
+     return t=>{
+      // Rotate sister order only where the next junction requires it.
+      // A twist preserves parental color and product, unlike an exchange.
+      const f=clamp((t-.5)*Math.min(5.5,R/W*.54)+.5,0,1);
+      const side=sign*(twist?cos(PI*f):1);
+      const angle=port=>mix(port.ai,port.ao,(1+side)/2);
+      const theta=mix(angle(left),PI-angle(right),t);
+      return [x-(R+side*D)*cos(theta),sy*(R+side*D)*sin(theta)];
+     };
     }
-
-    /** Pushes a line that transitions from col1 -> col2 (either Abrupt at midpoint or Gradient) */
-    function pushStyledLine(arr, x0, y0, x1, y1, col1, col2, strandId, idPrefix, uid, defsArr) {
-      if (col1 === col2) {
-        arr.push(primLine(x0, y0, x1, y1, col1, strandId));
-        return;
-      }
-      if (state.transitionStyle === 'gradient') {
-        const gid = `${idPrefix}-grad-${uid}`;
-        defsArr.push(`<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${f(x0)}" y1="${f(y0)}" x2="${f(x1)}" y2="${f(y1)}">
-          <stop offset="20%" stop-color="${col1}" />
-          <stop offset="80%" stop-color="${col2}" />
-        </linearGradient>`);
-        arr.push(primLine(x0, y0, x1, y1, `url(#${gid})`, strandId));
-      } else {
-        const xm = (x0 + x1) / 2;
-        const ym = (y0 + y1) / 2;
-        arr.push(primLine(x0, y0, xm, ym, col1, strandId));
-        arr.push(primLine(xm, ym, x1, y1, col2, strandId));
-      }
+    const outer=strand(1),inner=strand(-1),steps=twist?40:12;
+    if(h===1&&underpasses.length){
+     const clips=pairCuts(outer,u,inner,v,steps);
+     for(const paint of underpasses)paint(clips);
     }
-
-    /** Pushes a circular arc that transitions from col1 -> col2 (Abrupt at midpoint or Gradient) */
-    function pushStyledArc(arr, cx, cy, r, a0, a1, col1, col2, strandId, idPrefix, uid, defsArr) {
-      if (col1 === col2) {
-        arr.push(primArc(cx, cy, r, a0, a1, col1, strandId));
-        return;
-      }
-      if (state.transitionStyle === 'gradient') {
-        const x0 = cx + r * Math.cos(a0);
-        const y0 = cy + r * Math.sin(a0);
-        const x1 = cx + r * Math.cos(a1);
-        const y1 = cy + r * Math.sin(a1);
-        const gid = `${idPrefix}-grad-${uid}`;
-        defsArr.push(`<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${f(x0)}" y1="${f(y0)}" x2="${f(x1)}" y2="${f(y1)}">
-          <stop offset="15%" stop-color="${col1}" />
-          <stop offset="85%" stop-color="${col2}" />
-        </linearGradient>`);
-        arr.push(primArc(cx, cy, r, a0, a1, `url(#${gid})`, strandId));
-      } else {
-        const am = (a0 + a1) / 2;
-        arr.push(primArc(cx, cy, r, a0, am, col1, strandId));
-        arr.push(primArc(cx, cy, r, am, a1, col2, strandId));
-      }
-    }
-
-    /**
-     * Merges consecutive same-color, spatially continuous primitives into SINGLE <path>
-     * elements to eliminate all anti-aliasing hairline seams. Adds a 0.5px tangent
-     * underlap at abrupt color-change boundaries.
-     */
-    function compileMergedPaths(prims, strokeWidth) {
-      if (!prims || prims.length === 0) return '';
-
-      const valid = prims.filter(p => {
-        if (!p) return false;
-        if (p.type === 'L') return Math.hypot(p.x1 - p.x0, p.y1 - p.y0) > 1e-3;
-        if (p.type === 'A') return Math.abs(p.a1 - p.a0) > 1e-4 && p.r > 0.1;
-        return false;
-      });
-      if (valid.length === 0) return '';
-
-      const runs = [];
-      let curRun = { color: valid[0].color, strandId: valid[0].strandId, items: [valid[0]] };
-
-      for (let i = 1; i < valid.length; i++) {
-        const prev = curRun.items[curRun.items.length - 1];
-        const cur = valid[i];
-        const isSolid = !cur.color.startsWith('url(') && !curRun.color.startsWith('url(');
-        const isCont = Math.hypot(prev.x1 - cur.x0, prev.y1 - cur.y0) < 0.75;
-
-        if (isSolid && cur.color === curRun.color && cur.strandId === curRun.strandId && isCont) {
-          curRun.items.push(cur);
-        } else {
-          runs.push(curRun);
-          curRun = { color: cur.color, strandId: cur.strandId, items: [cur] };
-        }
-      }
-      runs.push(curRun);
-
-      let out = '';
-      for (let r = 0; r < runs.length; r++) {
-        const run = runs[r];
-        const items = [...run.items];
-
-        // If followed by a spatially continuous run of a different color, tuck end by 0.5px underneath
-        if (r < runs.length - 1) {
-          const lastItem = items[items.length - 1];
-          const nextFirst = runs[r + 1].items[0];
-          const isCont = Math.hypot(lastItem.x1 - nextFirst.x0, lastItem.y1 - nextFirst.y0) < 0.75;
-          if (isCont && !run.color.startsWith('url(')) {
-            items[items.length - 1] = extendPrimEnd(lastItem, 0.5);
-          }
-        }
-
-        let dStr = `M ${f(items[0].x0)} ${f(items[0].y0)}`;
-        for (const p of items) {
-          if (p.type === 'L') {
-            dStr += ` L ${f(p.x1)} ${f(p.y1)}`;
-          } else if (p.type === 'A') {
-            dStr += ` A ${f(p.r)} ${f(p.r)} 0 ${p.largeArc} ${p.sweep} ${f(p.x1)} ${f(p.y1)}`;
-          }
-        }
-
-        out += `<path class="chromatid-el" data-strand="${run.strandId}" d="${dStr}" fill="none" stroke="${run.color}" stroke-width="${f(strokeWidth)}" stroke-linecap="butt" stroke-linejoin="round" />`;
-      }
-      return out;
-    }
-
-    /**
-     * Renders an exact quarter-circle split rounded-rectangle telomere cap at (x, y)
-     * pointing outward at `outAngle` (radians). `sisterSide` (+1 or -1) indicates
-     * which side of the chromatid centerline is the outer homolog edge.
-     */
-    function splitCapSVG(x, y, outAngle, sisterSide, w, color, strandId) {
-      const tx = Math.cos(outAngle), ty = Math.sin(outAngle);
-      const nx = -ty, ny = tx;
-      const hw = w / 2;
-      const tuck = 0.5;
-
-      const bx = x - tuck * tx, by = y - tuck * ty;
-      const pInX = x - sisterSide * hw * nx;
-      const pInY = y - sisterSide * hw * ny;
-      const pOutX = x + sisterSide * hw * nx;
-      const pOutY = y + sisterSide * hw * ny;
-
-      const pInBackX = bx - sisterSide * hw * nx;
-      const pInBackY = by - sisterSide * hw * ny;
-      const pOutBackX = bx + sisterSide * hw * nx;
-      const pOutBackY = by + sisterSide * hw * ny;
-
-      const pTipX = pInX + w * tx;
-      const pTipY = pInY + w * ty;
-
-      const sweep = sisterSide > 0 ? 0 : 1;
-      const d = `M ${f(pInBackX)} ${f(pInBackY)} L ${f(pOutBackX)} ${f(pOutBackY)} L ${f(pOutX)} ${f(pOutY)} A ${f(w)} ${f(w)} 0 0 ${sweep} ${f(pTipX)} ${f(pTipY)} L ${f(pInX)} ${f(pInY)} Z`;
-      return `<path class="chromatid-el" data-strand="${strandId}" d="${d}" fill="${color}" />`;
-    }
-
-    /**
-     * =========================================================================
-     * 1. PACHYTENE SVG ENGINE (BIOLOGICAL COLOR CONTINUITY + FILLETED DIAGONALS)
-     * =========================================================================
-     */
-    function generatePachyteneSVG(idPrefix = 'pachy') {
-      const L = state.length;
-      const w = state.width;
-      const g = state.sisterGap;
-      const d = (w + g) / 2;
-      const hGap = state.homologGap;
-      const cos = getSortedCOs();
-      const segs = computeTopology(cos);
-
-      const padX = state.showStrandLabels ? 56 : 36;
-      const padTop = 34;
-      const padBot = state.showMarkers ? 38 : 24;
-
-      const totalH = 4 * w + 2 * g + hGap;
-      const vbW = L + padX * 2;
-      const vbH = totalH + padTop + padBot;
-
-      const x0 = padX;
-      const cy = padTop + totalH / 2;
-      const yA = cy - hGap / 2 - w - g / 2;
-      const yB = cy + hGap / 2 + w + g / 2;
-      const R_cap = w + g / 2;
-
-      const lanes = {
-        A1: { y: yA - d },
-        A2: { y: yA + d },
-        B1: { y: yB - d },
-        B2: { y: yB + d }
-      };
-      const laneKeys = ['A1', 'A2', 'B1', 'B2'];
-
-      // Compute exact C1-tangent circular-arc-filleted diagonal geometry per crossover
-      const spans = cos.map((co, idx) => {
-        const cx = x0 + (co.pos / 100) * L;
-        const y1 = lanes[co.strandA].y;
-        const y2 = lanes[co.strandB].y;
-        const H = Math.max(10, y2 - y1);
-
-        let maxHalf = Math.min(cx - (x0 + R_cap + 2), (x0 + L - R_cap - 2) - cx);
-        if (idx > 0) {
-          const prevCx = x0 + (cos[idx - 1].pos / 100) * L;
-          maxHalf = Math.min(maxHalf, (cx - prevCx) * 0.46);
-        }
-        if (idx < cos.length - 1) {
-          const nextCx = x0 + (cos[idx + 1].pos / 100) * L;
-          maxHalf = Math.min(maxHalf, (nextCx - cx) * 0.46);
-        }
-        maxHalf = Math.max(8, maxHalf);
-
-        let theta = Math.PI / 4; // 45 deg nominal
-        let r = Math.min(0.95 * w, (0.42 * H) / Math.max(0.05, 1 - Math.cos(theta)));
-        let half = (H / 2) / Math.tan(theta) + r * Math.tan(theta / 2);
-
-        if (half > maxHalf) {
-          const maxTheta = (68 * Math.PI) / 180;
-          for (let deg = 46; deg <= 68; deg += 2) {
-            theta = (deg * Math.PI) / 180;
-            r = Math.min(0.95 * w, (0.42 * H) / Math.max(0.05, 1 - Math.cos(theta)));
-            half = (H / 2) / Math.tan(theta) + r * Math.tan(theta / 2);
-            if (half <= maxHalf) break;
-          }
-          if (half > maxHalf) {
-            theta = maxTheta;
-            r = clamp((maxHalf - (H / 2) / Math.tan(theta)) / Math.tan(theta / 2), 2, 0.95 * w);
-            half = (H / 2) / Math.tan(theta) + r * Math.tan(theta / 2);
-          }
-        }
-
-        return { cx, y1, y2, H, theta, r, half };
-      });
-
-      const defsArr = [];
-      const clipId = `${idPrefix}-homolog-clip`;
-      const yTopA = yA - R_cap;
-      const yTopB = yB - R_cap;
-      const bridgeX = x0 + R_cap;
-      const bridgeW = Math.max(0, L - 2 * R_cap);
-      defsArr.push(`<clipPath id="${clipId}">
-        <rect x="${f(x0)}" y="${f(yTopA)}" width="${f(L)}" height="${f(2 * R_cap)}" rx="${f(R_cap)}" ry="${f(R_cap)}" />
-        <rect x="${f(x0)}" y="${f(yTopB)}" width="${f(L)}" height="${f(2 * R_cap)}" rx="${f(R_cap)}" ry="${f(R_cap)}" />
-        <rect x="${f(bridgeX)}" y="${f(yTopA)}" width="${f(bridgeW)}" height="${f(totalH)}" />
-      </clipPath>`);
-
-      const strandPrims = { A1: [], A2: [], B1: [], B2: [] };
-      let haloLayer = '';
-      let overCrossLayer = '';
-      let overlayLayer = '';
-
-      for (let s = 0; s <= cos.length; s++) {
-        const xStart = s === 0 ? x0 : spans[s - 1].cx + spans[s - 1].half;
-        const xEnd = s === cos.length ? x0 + L : spans[s].cx - spans[s].half;
-
-        for (const k of laneKeys) {
-          const cid = segs[s][k].id;
-          const laneCol = state.colors[k];
-          const y = lanes[k].y;
-          if (xEnd > xStart) {
-            strandPrims[cid].push(primLine(xStart, y, xEnd, y, laneCol, cid));
-          }
-        }
-
-        if (s < cos.length) {
-          const co = cos[s];
-          const { cx, y1, y2, theta, r, half } = spans[s];
-          const xL = cx - half;
-          const xR = cx + half;
-          const dxArc = r * Math.sin(theta);
-          const dyArc = r * (1 - Math.cos(theta));
-
-          // Non-participating lanes continue straight in their own lane color
-          for (const k of laneKeys) {
-            if (k !== co.strandA && k !== co.strandB) {
-              const cid = segs[s][k].id;
-              const laneCol = state.colors[k];
-              const y = lanes[k].y;
-              strandPrims[cid].push(primLine(xL, y, xR, y, laneCol, cid));
-            }
-          }
-
-          const colA = state.colors[co.strandA];
-          const colB = state.colors[co.strandB];
-          const cidA = segs[s][co.strandA].id;
-          const cidB = segs[s][co.strandB].id;
-
-          // Under-crossing strand: Homolog A (y1) -> Homolog B (y2)
-          const pA1x = xL + dxArc, pA1y = y1 + dyArc;
-          const pA2x = xR - dxArc, pA2y = y2 - dyArc;
-          strandPrims[cidA].push(primArc(xL, y1 + r, r, -Math.PI / 2, -Math.PI / 2 + theta, colA, cidA));
-          pushStyledLine(strandPrims[cidA], pA1x, pA1y, pA2x, pA2y, colA, colB, cidA, idPrefix, `ab-${s}`, defsArr);
-          strandPrims[cidA].push(primArc(xR, y2 - r, r, Math.PI / 2 + theta, Math.PI / 2, colB, cidA));
-
-          // Over-crossing strand: Homolog B (y2) -> Homolog A (y1)
-          const pB1x = xL + dxArc, pB1y = y2 - dyArc;
-          const pB2x = xR - dxArc, pB2y = y1 + dyArc;
-          strandPrims[cidB].push(primArc(xL, y2 - r, r, Math.PI / 2, Math.PI / 2 - theta, colB, cidB));
-          pushStyledLine(strandPrims[cidB], pB1x, pB1y, pB2x, pB2y, colB, colA, cidB, idPrefix, `ba-${s}`, defsArr);
-          strandPrims[cidB].push(primArc(xR, y1 + r, r, -Math.PI / 2 - theta, -Math.PI / 2, colA, cidB));
-
-          // Trimmed white knockout halo behind upper-layer crossing segment
-          if (state.showHalo) {
-            const trim = 0.08;
-            const hx1 = pB1x + (pB2x - pB1x) * trim;
-            const hy1 = pB1y + (pB2y - pB1y) * trim;
-            const hx2 = pB2x - (pB2x - pB1x) * trim;
-            const hy2 = pB2y - (pB2y - pB1y) * trim;
-            const haloGap = Math.max(2, g * 0.85);
-            haloLayer += `<line x1="${f(hx1)}" y1="${f(hy1)}" x2="${f(hx2)}" y2="${f(hy2)}" stroke="#ffffff" stroke-width="${f(w + 2 * haloGap)}" stroke-linecap="butt" />`;
-
-            const overSeg = [];
-            pushStyledLine(overSeg, pB1x, pB1y, pB2x, pB2y, colB, colA, cidB, idPrefix, `ba-ov-${s}`, defsArr);
-            overCrossLayer += compileMergedPaths(overSeg, w);
-          }
-
-          if (state.showMarkers) {
-            const yMid = (y1 + y2) / 2;
-            overlayLayer += `<line x1="${f(cx)}" y1="${f(padTop - 4)}" x2="${f(cx)}" y2="${f(padTop + totalH + 6)}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3" />`;
-            overlayLayer += `<circle cx="${f(cx)}" cy="${f(yMid)}" r="2.8" fill="#1e293b" stroke="#ffffff" stroke-width="1.3" />`;
-            overlayLayer += `<text x="${f(cx)}" y="${f(padTop + totalH + 20)}" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#64748b">CO${s + 1} (${co.pos}%)</text>`;
-          }
-        }
-      }
-
-      if (state.showStrandLabels) {
-        for (const k of laneKeys) {
-          overlayLayer += `<text x="${f(x0 - 12)}" y="${f(lanes[k].y + 3.5)}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#64748b">${k}</text>`;
-        }
-      }
-
-      const allMergedStrands =
-        compileMergedPaths(strandPrims.A1, w) +
-        compileMergedPaths(strandPrims.A2, w) +
-        compileMergedPaths(strandPrims.B1, w) +
-        compileMergedPaths(strandPrims.B2, w);
-
-      return {
-        width: vbW,
-        height: vbH,
-        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f(vbW)} ${f(vbH)}" width="${f(vbW)}" height="${f(vbH)}">
-  <defs>${defsArr.join('')}</defs>
-  <g id="${idPrefix}-pachytene">
-    <g clip-path="url(#${clipId})">
-      ${allMergedStrands}
-      ${haloLayer}
-      ${overCrossLayer}
-    </g>
-    ${overlayLayer}
-  </g>
-</svg>`
-      };
-    }
-
-    /**
-     * =========================================================================
-     * 2. DIAKINESIS SVG ENGINE (C1-TANGENT CONTINUOUS, ZERO NOTCHES/SEAMS)
-     * =========================================================================
-     */
-    function generateDiakinesisSVG(idPrefix = 'diak') {
-      const L = state.length;
-      const w = state.width;
-      const g = state.sisterGap;
-      const d = (w + g) / 2;
-      const cos = getSortedCOs();
-      const segs = computeTopology(cos);
-      const N = cos.length;
-
-      const subEl = document.getElementById('diakinesis-subtitle');
-      if (subEl) {
-        const labels = [
-          '— Univalents (0 CO)',
-          '— Cruciform / Rod Bivalent (1 CO)',
-          '— Ring Bivalent (2 CO)',
-          '— Double-Ring Chain (3 CO)',
-          '— Triple-Ring Chain (4 CO)'
-        ];
-        subEl.textContent = labels[N] || `— ${N - 1}-Ring Chain (${N} CO)`;
-      }
-
-      const defsArr = [];
-      let underLayer = '';
-      let haloLayer = '';
-      let mainLayer = '';
-      let overHaloLayer = '';
-      let overLayer = '';
-      let capLayer = '';
-      let overlayLayer = '';
-
-      let minX = -200, maxX = 200, minY = -140, maxY = 140;
-
-      // -----------------------------------------------------------------------
-      // CASE 0: 0 CROSSOVERS (Separated Parallel Univalents)
-      // -----------------------------------------------------------------------
-      if (N === 0) {
-        const halfL = L / 2;
-        const sep = Math.max(54, state.homologGap * 1.6);
-        const yA = -sep / 2;
-        const yB = sep / 2;
-
-        mainLayer += compileMergedPaths([primLine(-halfL, yA - d, halfL, yA - d, state.colors.A1, 'A1')], w);
-        mainLayer += compileMergedPaths([primLine(-halfL, yA + d, halfL, yA + d, state.colors.A2, 'A2')], w);
-        mainLayer += compileMergedPaths([primLine(-halfL, yB - d, halfL, yB - d, state.colors.B1, 'B1')], w);
-        mainLayer += compileMergedPaths([primLine(-halfL, yB + d, halfL, yB + d, state.colors.B2, 'B2')], w);
-
-        capLayer += splitCapSVG(-halfL, yA - d, Math.PI, +1, w, state.colors.A1, 'A1');
-        capLayer += splitCapSVG(-halfL, yA + d, Math.PI, -1, w, state.colors.A2, 'A2');
-        capLayer += splitCapSVG( halfL, yA - d, 0, -1, w, state.colors.A1, 'A1');
-        capLayer += splitCapSVG( halfL, yA + d, 0, +1, w, state.colors.A2, 'A2');
-
-        capLayer += splitCapSVG(-halfL, yB - d, Math.PI, +1, w, state.colors.B1, 'B1');
-        capLayer += splitCapSVG(-halfL, yB + d, Math.PI, -1, w, state.colors.B2, 'B2');
-        capLayer += splitCapSVG( halfL, yB - d, 0, -1, w, state.colors.B1, 'B1');
-        capLayer += splitCapSVG( halfL, yB + d, 0, +1, w, state.colors.B2, 'B2');
-
-        minX = -halfL - w - 34;
-        maxX = halfL + w + 34;
-        minY = yA - d - w - 30;
-        maxY = yB + d + w + 30;
-      }
-
-      // -----------------------------------------------------------------------
-      // CASE 1: 1 CROSSOVER (Exact 90° Fillet Cruciform / Rod Bivalent)
-      // -----------------------------------------------------------------------
-      else if (N === 1) {
-        const co = cos[0];
-        const p1 = co.pos / 100;
-        const rf = 0.85 * w;
-        const c = d + rf;
-        const minArm = c + 22;
-        const scale = 0.65;
-        const L1 = Math.max(minArm, L * p1 * scale);
-        const L2 = Math.max(minArm, L * (1 - p1) * scale);
-
-        const s0 = segs[0];
-        const nonRecA = co.strandA === 'A2' ? s0.A1 : s0.A2;
-        const recA    = s0[co.strandA];
-        const recB    = s0[co.strandB];
-        const nonRecB = co.strandB === 'B1' ? s0.B2 : s0.B1;
-
-        const nw = [
-          primLine(-d, -L1, -d, -c, nonRecA.col, nonRecA.id),
-          primArc(-c, -c, rf, 0, Math.PI / 2, nonRecA.col, nonRecA.id),
-          primLine(-c, -d, -L2, -d, nonRecA.col, nonRecA.id)
-        ];
-
-        const ne = [primLine(d, -L1, d, -c, recA.col, recA.id)];
-        pushStyledArc(ne, c, -c, rf, Math.PI, Math.PI / 2, recA.col, recB.col, recA.id, idPrefix, 'c-ne', defsArr);
-        ne.push(primLine(c, -d, L2, -d, recB.col, recA.id));
-
-        const sw = [primLine(-L2, d, -c, d, recA.col, recB.id)];
-        pushStyledArc(sw, -c, c, rf, -Math.PI / 2, 0, recA.col, recB.col, recB.id, idPrefix, 'c-sw', defsArr);
-        sw.push(primLine(-d, c, -d, L1, recB.col, recB.id));
-
-        const se = [
-          primLine(d, L1, d, c, nonRecB.col, nonRecB.id),
-          primArc(c, c, rf, Math.PI, Math.PI * 1.5, nonRecB.col, nonRecB.id),
-          primLine(c, d, L2, d, nonRecB.col, nonRecB.id)
-        ];
-
-        mainLayer += compileMergedPaths(nw, w) + compileMergedPaths(ne, w) +
-                     compileMergedPaths(sw, w) + compileMergedPaths(se, w);
-
-        capLayer += splitCapSVG(-d, -L1, -Math.PI / 2, -1, w, nonRecA.col, nonRecA.id);
-        capLayer += splitCapSVG( d, -L1, -Math.PI / 2, +1, w, recA.col, recA.id);
-        capLayer += splitCapSVG(-d,  L1,  Math.PI / 2, +1, w, recB.col, recB.id);
-        capLayer += splitCapSVG( d,  L1,  Math.PI / 2, -1, w, nonRecB.col, nonRecB.id);
-        capLayer += splitCapSVG(-L2, -d,  Math.PI, +1, w, nonRecA.col, nonRecA.id);
-        capLayer += splitCapSVG(-L2,  d,  Math.PI, -1, w, recA.col, recB.id);
-        capLayer += splitCapSVG( L2, -d,  0, -1, w, recB.col, recA.id);
-        capLayer += splitCapSVG( L2,  d,  0, +1, w, nonRecB.col, nonRecB.id);
-
-        if (state.showMarkers) {
-          overlayLayer += `<circle cx="0" cy="0" r="3" fill="#1e293b" stroke="#ffffff" stroke-width="1.5" />`;
-          overlayLayer += `<text x="${f(c + 6)}" y="${f(-c - 6)}" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#64748b">CO1 (${co.pos}%)</text>`;
-        }
-
-        minX = -L2 - w - 34;
-        maxX = L2 + w + 34;
-        minY = -L1 - w - 34;
-        maxY = L1 + w + 30;
-      }
-
-      // -----------------------------------------------------------------------
-      // CASE 2+: RING BIVALENT (N = 2) & MULTI-RING CHAIN (N >= 3)
-      // -----------------------------------------------------------------------
-      else {
-        const numRings = N - 1;
-        const r_out = 0.85 * w;
-        const r_in = 0.80 * w;
-        const r_bridge = 0.85 * w;
-        const R_bend = Math.max(d + 0.85 * w, 1.55 * w);
-
-        const L_left = Math.max(20, L * (cos[0].pos / 100) * 0.76);
-        const L_right = Math.max(20, L * ((100 - cos[N - 1].pos) / 100) * 0.76);
-
-        // Minimum ring radius so inner fillets & concentric inward bends always have clean clearance
-        const yf_in = d + r_in;
-        const minXFinForBend = R_bend + d + w / 2 + 10;
-        const R_in_min_bend = Math.hypot(minXFinForBend, yf_in) + r_in;
-        const R_mid_min = Math.max(3.2 * w, d + R_in_min_bend);
-
-        const radii = [];
-        for (let k = 0; k < numRings; k++) {
-          const segLen = L * ((cos[k + 1].pos - cos[k].pos) / 100);
-          radii.push(Math.max(R_mid_min, segLen / Math.PI));
-        }
-
-        const cx = [0];
-        for (let k = 1; k < numRings; k++) {
-          const R1_out = radii[k - 1] + d;
-          const R2_out = radii[k] + d;
-          const D = R1_out + R2_out + 0.65 * r_bridge;
-          cx.push(cx[k - 1] + D);
-        }
-        const midShift = (cx[0] + cx[numRings - 1]) / 2;
-        for (let k = 0; k < numRings; k++) cx[k] -= midShift;
-
-        const maxR = Math.max(...radii);
-
-        const ringFilletGeom = (R) => {
-          const R_out = R + d;
-          const R_in = Math.max(r_in + d + 4, R - d);
-          const y_fout = d + r_out;
-          const x_fout = safeSqrt((R_out + r_out) ** 2 - y_fout ** 2);
-          const angOut = Math.atan2(y_fout, Math.max(0.1, x_fout));
-
-          const y_fin = d + r_in;
-          const x_fin = safeSqrt((R_in - r_in) ** 2 - y_fin ** 2);
-          const angIn = Math.atan2(y_fin, Math.max(0.1, x_fin));
-
-          return { R_out, R_in, y_fout, x_fout, angOut, y_fin, x_fin, angIn };
-        };
-
-        const bridgeGeom = (cx1, R1, cx2, R2) => {
-          const R1_out = R1 + d, R2_out = R2 + d;
-          const R1_in = R1 - d, R2_in = R2 - d;
-          const D = Math.max(1, cx2 - cx1);
-
-          const a = R1_out + r_bridge;
-          const b = R2_out + r_bridge;
-          const dx = (D * D + a * a - b * b) / (2 * D);
-          const dy = Math.max(1, safeSqrt(a * a - dx * dx));
-          const xf = cx1 + dx;
-          const ang1 = Math.atan2(dy, Math.max(0.1, dx));
-          const ang2 = Math.atan2(dy, Math.max(0.1, D - dx));
-          const phi = safeAcos((R1_in + R2_in) / D);
-          return { xf, yf: dy, ang1, ang2, phi, D };
-        };
-
-        const gList = radii.map(R => ringFilletGeom(R));
-        const bridges = [];
-        for (let k = 0; k < numRings - 1; k++) {
-          bridges.push(bridgeGeom(cx[k], radii[k], cx[k + 1], radii[k + 1]));
-        }
-
-        const ringBounds = radii.map((R, k) => ({
-          R,
-          R_out: gList[k].R_out,
-          R_in:  gList[k].R_in,
-          leftOutAng:  k === 0 ? gList[k].angOut : bridges[k - 1].ang2,
-          rightOutAng: k === numRings - 1 ? gList[k].angOut : bridges[k].ang1,
-          leftInAng:   k === 0 ? gList[k].angIn : bridges[k - 1].phi,
-          rightInAng:  k === numRings - 1 ? gList[k].angIn : bridges[k].phi
-        }));
-
-        const g0 = gList[0], gLast = gList[numRings - 1];
-        const cx0 = cx[0], cxLast = cx[numRings - 1];
-        const sLeft = segs[0], sRight = segs[N];
-        const xOutLeftEnd = cx0 - g0.x_fout - L_left;
-        const xOutRightEnd = cxLast + gLast.x_fout + L_right;
-
-        // 1. Upper Outer Continuous Track
-        const upperOuterPrims = [];
-        upperOuterPrims.push(primLine(xOutLeftEnd, -d, cx0 - g0.x_fout, -d, sLeft.A1.col, sLeft.A1.id));
-        pushStyledArc(upperOuterPrims, cx0 - g0.x_fout, -g0.y_fout, r_out, Math.PI / 2, g0.angOut, sLeft.A1.col, segs[1].A1.col, sLeft.A1.id, idPrefix, 'l-out-top', defsArr);
-        for (let k = 0; k < numRings; k++) {
-          const b = ringBounds[k];
-          const cSeg = segs[k + 1];
-          upperOuterPrims.push(primArc(cx[k], 0, b.R_out, -Math.PI + b.leftOutAng, -b.rightOutAng, cSeg.A1.col, cSeg.A1.id));
-          if (k < numRings - 1) {
-            const br = bridges[k];
-            pushStyledArc(upperOuterPrims, br.xf, -br.yf, r_bridge, Math.PI - br.ang1, br.ang2, cSeg.A1.col, segs[k + 2].A1.col, cSeg.A1.id, idPrefix, `br-top-${k}`, defsArr);
-          }
-        }
-        pushStyledArc(upperOuterPrims, cxLast + gLast.x_fout, -gLast.y_fout, r_out, Math.PI - gLast.angOut, Math.PI / 2, segs[numRings].A1.col, sRight.A1.col, sRight.A1.id, idPrefix, 'r-out-top', defsArr);
-        upperOuterPrims.push(primLine(cxLast + gLast.x_fout, -d, xOutRightEnd, -d, sRight.A1.col, sRight.A1.id));
-
-        // 2. Lower Outer Continuous Track
-        const lowerOuterPrims = [];
-        lowerOuterPrims.push(primLine(xOutLeftEnd, d, cx0 - g0.x_fout, d, sLeft.A2.col, sLeft.A2.id));
-        pushStyledArc(lowerOuterPrims, cx0 - g0.x_fout, g0.y_fout, r_out, -Math.PI / 2, -g0.angOut, sLeft.A2.col, segs[1].B2.col, sLeft.A2.id, idPrefix, 'l-out-bot', defsArr);
-        for (let k = 0; k < numRings; k++) {
-          const b = ringBounds[k];
-          const cSeg = segs[k + 1];
-          lowerOuterPrims.push(primArc(cx[k], 0, b.R_out, Math.PI - b.leftOutAng, b.rightOutAng, cSeg.B2.col, cSeg.B2.id));
-          if (k < numRings - 1) {
-            const br = bridges[k];
-            pushStyledArc(lowerOuterPrims, br.xf, br.yf, r_bridge, Math.PI + br.ang1, 2 * Math.PI - br.ang2, cSeg.B2.col, segs[k + 2].B2.col, cSeg.B2.id, idPrefix, `br-bot-${k}`, defsArr);
-          }
-        }
-        pushStyledArc(lowerOuterPrims, cxLast + gLast.x_fout, gLast.y_fout, r_out, Math.PI + gLast.angOut, 1.5 * Math.PI, segs[numRings].B2.col, sRight.A2.col, sRight.A2.id, idPrefix, 'r-out-bot', defsArr);
-        lowerOuterPrims.push(primLine(cxLast + gLast.x_fout, d, xOutRightEnd, d, sRight.A2.col, sRight.A2.id));
-
-        capLayer += splitCapSVG(xOutLeftEnd,  -d, Math.PI, +1, w, sLeft.A1.col,  sLeft.A1.id);
-        capLayer += splitCapSVG(xOutLeftEnd,   d, Math.PI, -1, w, sLeft.A2.col,  sLeft.A2.id);
-        capLayer += splitCapSVG(xOutRightEnd, -d, 0, -1, w, sRight.A1.col, sRight.A1.id);
-        capLayer += splitCapSVG(xOutRightEnd,  d, 0, +1, w, sRight.A2.col, sRight.A2.id);
-
-        // 3. Inward Arms (Short straight OR Long concentric circular under-passing arms)
-        const xInLeftStart = cx0 - g0.x_fin;
-        const xInRightStart = cxLast + gLast.x_fin;
-        const availLeft  = numRings === 1 ? (xInRightStart - xInLeftStart) / 2 - w - 6 : (cx0 + g0.x_fin - xInLeftStart) - w - 10;
-        const availRight = numRings === 1 ? (xInRightStart - xInLeftStart) / 2 - w - 6 : (xInRightStart - (cxLast - gLast.x_fin)) - w - 10;
-
-        let extraBottomY = 0;
-
-        const buildInwardArmPrims = (xStart, dir, len, avail, infoTop, infoBot) => {
-          const topPrims = [];
-          const botPrims = [];
-          if (len <= avail) {
-            const xEnd = xStart + dir * len;
-            topPrims.push(primLine(xStart, -d, xEnd, -d, infoTop.col, infoTop.id));
-            botPrims.push(primLine(xStart,  d, xEnd,  d, infoBot.col, infoBot.id));
-            const ang = dir > 0 ? 0 : Math.PI;
-            capLayer += splitCapSVG(xEnd, -d, ang, dir > 0 ? -1 : +1, w, infoTop.col, infoTop.id);
-            capLayer += splitCapSVG(xEnd,  d, ang, dir > 0 ? +1 : -1, w, infoBot.col, infoBot.id);
-            return { topPrims, botPrims, isUnder: false };
-          }
-
-          const minCenterSep = R_bend + d + w / 2 + 8;
-          const xBend = dir > 0
-            ? Math.min(xStart + Math.max(0, len * 0.15), -minCenterSep)
-            : Math.max(xStart - Math.max(0, len * 0.15),  minCenterSep);
-
-          const straightRun = Math.abs(xBend - xStart);
-          if (straightRun > 0.05) {
-            topPrims.push(primLine(xStart, -d, xBend, -d, infoTop.col, infoTop.id));
-            botPrims.push(primLine(xStart,  d, xBend,  d, infoBot.col, infoBot.id));
-          }
-
-          const remAfterStraight = Math.max(12, len - straightRun);
-          const arcQuarterLen = (Math.PI / 2) * R_bend;
-          const theta = Math.min(Math.PI / 2, remAfterStraight / R_bend);
-          const aStart = -Math.PI / 2;
-          const aEnd = dir > 0 ? aStart + theta : aStart - theta;
-
-          topPrims.push(primArc(xBend, R_bend, R_bend + d, aStart, aEnd, infoTop.col, infoTop.id));
-          botPrims.push(primArc(xBend, R_bend, R_bend - d, aStart, aEnd, infoBot.col, infoBot.id));
-
-          if (remAfterStraight > arcQuarterLen) {
-            const vertRun = remAfterStraight - arcQuarterLen;
-            const yEnd = R_bend + vertRun;
-            const xTop = xBend + dir * (R_bend + d);
-            const xBot = xBend + dir * (R_bend - d);
-            topPrims.push(primLine(xTop, R_bend, xTop, yEnd, infoTop.col, infoTop.id));
-            botPrims.push(primLine(xBot, R_bend, xBot, yEnd, infoBot.col, infoBot.id));
-
-            underLayer += splitCapSVG(xTop, yEnd, Math.PI / 2, dir > 0 ? -1 : +1, w, infoTop.col, infoTop.id);
-            underLayer += splitCapSVG(xBot, yEnd, Math.PI / 2, dir > 0 ? +1 : -1, w, infoBot.col, infoBot.id);
-            extraBottomY = Math.max(extraBottomY, yEnd + w + 24);
-          } else {
-            const xTop = xBend + (R_bend + d) * Math.cos(aEnd);
-            const yTop = R_bend + (R_bend + d) * Math.sin(aEnd);
-            const xBot = xBend + (R_bend - d) * Math.cos(aEnd);
-            const yBot = R_bend + (R_bend - d) * Math.sin(aEnd);
-            const tangAng = dir > 0 ? aEnd + Math.PI / 2 : aEnd - Math.PI / 2;
-            underLayer += splitCapSVG(xTop, yTop, tangAng, dir > 0 ? -1 : +1, w, infoTop.col, infoTop.id);
-            underLayer += splitCapSVG(xBot, yBot, tangAng, dir > 0 ? +1 : -1, w, infoBot.col, infoBot.id);
-            extraBottomY = Math.max(extraBottomY, Math.max(yTop, yBot) + w + 24);
-          }
-
-          return { topPrims, botPrims, isUnder: true };
-        };
-
-        const leftInArm  = buildInwardArmPrims(xInLeftStart,  +1, L_left,  availLeft,  sLeft.B1,  sLeft.B2);
-        const rightInArm = buildInwardArmPrims(xInRightStart, -1, L_right, availRight, sRight.B1, sRight.B2);
-
-        if (leftInArm.isUnder) {
-          underLayer += compileMergedPaths(leftInArm.topPrims, w) + compileMergedPaths(leftInArm.botPrims, w);
-        }
-        if (rightInArm.isUnder) {
-          underLayer += compileMergedPaths(rightInArm.topPrims, w) + compileMergedPaths(rightInArm.botPrims, w);
-        }
-
-        // Upper Inner Ring Arcs + Fillets
-        const upperInnerPrims = [];
-        if (!leftInArm.isUnder && leftInArm.topPrims.length > 0) {
-          const p = leftInArm.topPrims[0];
-          upperInnerPrims.push(primLine(p.x1, p.y1, p.x0, p.y0, p.color, p.strandId));
-        }
-        pushStyledArc(upperInnerPrims, cx0 - g0.x_fin, -g0.y_fin, r_in, Math.PI / 2, Math.PI + g0.angIn, sLeft.B1.col, segs[1].A2.col, sLeft.B1.id, idPrefix, 'l-in-top', defsArr);
-        for (let k = 0; k < numRings; k++) {
-          const b = ringBounds[k];
-          const cSeg = segs[k + 1];
-          upperInnerPrims.push(primArc(cx[k], 0, b.R_in, -Math.PI + b.leftInAng, -b.rightInAng, cSeg.A2.col, cSeg.A2.id));
-        }
-        pushStyledArc(upperInnerPrims, cxLast + gLast.x_fin, -gLast.y_fin, r_in, -gLast.angIn, Math.PI / 2, segs[numRings].A2.col, sRight.B1.col, sRight.B1.id, idPrefix, 'r-in-top', defsArr);
-        if (!rightInArm.isUnder && rightInArm.topPrims.length > 0) {
-          upperInnerPrims.push(rightInArm.topPrims[0]);
-        }
-
-        // Lower Inner Ring Arcs + Fillets
-        const lowerInnerPrims = [];
-        if (!leftInArm.isUnder && leftInArm.botPrims.length > 0) {
-          const p = leftInArm.botPrims[0];
-          lowerInnerPrims.push(primLine(p.x1, p.y1, p.x0, p.y0, p.color, p.strandId));
-        }
-        pushStyledArc(lowerInnerPrims, cx0 - g0.x_fin, g0.y_fin, r_in, 1.5 * Math.PI, Math.PI - g0.angIn, sLeft.B2.col, segs[1].B1.col, sLeft.B2.id, idPrefix, 'l-in-bot', defsArr);
-        for (let k = 0; k < numRings; k++) {
-          const b = ringBounds[k];
-          const cSeg = segs[k + 1];
-          lowerInnerPrims.push(primArc(cx[k], 0, b.R_in, Math.PI - b.leftInAng, b.rightInAng, cSeg.B1.col, cSeg.B1.id));
-        }
-        pushStyledArc(lowerInnerPrims, cxLast + gLast.x_fin, gLast.y_fin, r_in, gLast.angIn, -Math.PI / 2, segs[numRings].B1.col, sRight.B2.col, sRight.B2.id, idPrefix, 'r-in-bot', defsArr);
-        if (!rightInArm.isUnder && rightInArm.botPrims.length > 0) {
-          lowerInnerPrims.push(rightInArm.botPrims[0]);
-        }
-
-        // White halo knockout underneath lower ring arcs for under-passing inward arms
-        if (state.showHalo && (leftInArm.isUnder || rightInArm.isUnder)) {
-          for (let k = 0; k < numRings; k++) {
-            const b = ringBounds[k];
-            const lo1 = b.rightOutAng;
-            const lo2 = Math.PI - b.leftOutAng;
-            haloLayer += `<path d="M ${f(cx[k] + b.R * Math.cos(lo1))} ${f(b.R * Math.sin(lo1))} A ${f(b.R)} ${f(b.R)} 0 0 1 ${f(cx[k] + b.R * Math.cos(lo2))} ${f(b.R * Math.sin(lo2))}" fill="none" stroke="#ffffff" stroke-width="${f(2 * w + g + 5)}" />`;
-          }
-        }
-
-        // Interior Chiasmata (N >= 3): Exact Internal Bitangent Straight Lines
-        for (let k = 0; k < numRings - 1; k++) {
-          const br = bridges[k];
-          const b1 = ringBounds[k];
-          const b2 = ringBounds[k + 1];
-          const s1 = segs[k + 1];
-          const s2 = segs[k + 2];
-
-          const p1Top = { x: cx[k] + b1.R_in * Math.cos(br.phi),     y: -b1.R_in * Math.sin(br.phi) };
-          const p1Bot = { x: cx[k] + b1.R_in * Math.cos(br.phi),     y:  b1.R_in * Math.sin(br.phi) };
-          const p2Top = { x: cx[k + 1] - b2.R_in * Math.cos(br.phi), y: -b2.R_in * Math.sin(br.phi) };
-          const p2Bot = { x: cx[k + 1] - b2.R_in * Math.cos(br.phi), y:  b2.R_in * Math.sin(br.phi) };
-
-          const underBitang = [];
-          pushStyledLine(underBitang, p1Top.x, p1Top.y, p2Bot.x, p2Bot.y, s1.A2.col, s2.B1.col, s1.A2.id, idPrefix, `ix-ab-${k}`, defsArr);
-          mainLayer += compileMergedPaths(underBitang, w);
-
-          if (state.showHalo) {
-            overHaloLayer += `<line x1="${f(p1Bot.x)}" y1="${f(p1Bot.y)}" x2="${f(p2Top.x)}" y2="${f(p2Top.y)}" stroke="#ffffff" stroke-width="${f(w + 2 * g + 1)}" />`;
-          }
-          const overBitang = [];
-          pushStyledLine(overBitang, p1Bot.x, p1Bot.y, p2Top.x, p2Top.y, s1.B1.col, s2.A2.col, s1.B1.id, idPrefix, `ix-ba-${k}`, defsArr);
-          overLayer += compileMergedPaths(overBitang, w);
-        }
-
-        mainLayer += compileMergedPaths(upperOuterPrims, w) +
-                     compileMergedPaths(lowerOuterPrims, w) +
-                     compileMergedPaths(upperInnerPrims, w) +
-                     compileMergedPaths(lowerInnerPrims, w);
-
-        if (state.showMarkers) {
-          const markerXs = [cx0 - ringBounds[0].R];
-          for (let k = 0; k < numRings - 1; k++) markerXs.push(bridges[k].xf);
-          markerXs.push(cxLast + ringBounds[numRings - 1].R);
-
-          markerXs.forEach((mx, i) => {
-            overlayLayer += `<circle cx="${f(mx)}" cy="0" r="2.8" fill="#1e293b" stroke="#ffffff" stroke-width="1.3" />`;
-            overlayLayer += `<text x="${f(mx)}" y="${f(-maxR - d - w - 10)}" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#64748b">CO${i + 1} (${cos[i].pos}%)</text>`;
-          });
-        }
-
-        minX = xOutLeftEnd - w - 30;
-        maxX = xOutRightEnd + w + 30;
-        minY = -maxR - d - w - (state.showMarkers ? 34 : 24);
-        maxY = Math.max(maxR + d + w + 26, extraBottomY);
-      }
-
-      const vbW = maxX - minX;
-      const vbH = maxY - minY;
-
-      return {
-        width: vbW,
-        height: vbH,
-        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f(minX)} ${f(minY)} ${f(vbW)} ${f(vbH)}" width="${f(vbW)}" height="${f(vbH)}">
-  <defs>${defsArr.join('')}</defs>
-  <g id="${idPrefix}-diakinesis">
-    ${underLayer}
-    ${haloLayer}
-    ${capLayer}
-    ${mainLayer}
-    ${overHaloLayer}
-    ${overLayer}
-    ${overlayLayer}
-  </g>
-</svg>`
-      };
-    }
-
-    /** Generates a clean, publication-ready Combined SVG stacking Pachytene and Diakinesis */
-    function generateCombinedSVG() {
-      const pachy = generatePachyteneSVG('comb-p');
-      const diak = generateDiakinesisSVG('comb-d');
-      const titleH = 26, gap = 36, pad = 24;
-      const totalW = Math.max(pachy.width, diak.width) + pad * 2;
-      const totalH = pad + titleH + pachy.height + gap + titleH + diak.height + pad;
-      const pX = (totalW - pachy.width) / 2;
-      const dX = (totalW - diak.width) / 2;
-      const pY = pad + titleH;
-      const dY = pY + pachy.height + gap + titleH;
-
-      const pInner = pachy.svg.replace(/^<svg[^>]*>/, `<svg x="${f(pX)}" y="${f(pY)}" width="${f(pachy.width)}" height="${f(pachy.height)}" viewBox="0 0 ${f(pachy.width)} ${f(pachy.height)}">`);
-      const dMatch = diak.svg.match(/viewBox="([^"]+)"/);
-      const dVB = dMatch ? dMatch[1] : `0 0 ${f(diak.width)} ${f(diak.height)}`;
-      const dInner = diak.svg.replace(/^<svg[^>]*>/, `<svg x="${f(dX)}" y="${f(dY)}" width="${f(diak.width)}" height="${f(diak.height)}" viewBox="${dVB}">`);
-
-      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f(totalW)} ${f(totalH)}" width="${f(totalW)}" height="${f(totalH)}">
-  <rect width="100%" height="100%" fill="#ffffff" />
-  <text x="${f(totalW / 2)}" y="${f(pad + 16)}" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#1e293b" letter-spacing="0.08em">PACHYTENE</text>
-  ${pInner}
-  <line x1="${f(pad + 20)}" y1="${f(pY + pachy.height + gap / 2)}" x2="${f(totalW - pad - 20)}" y2="${f(pY + pachy.height + gap / 2)}" stroke="#e2e8f0" stroke-width="1" />
-  <text x="${f(totalW / 2)}" y="${f(dY - 10)}" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#1e293b" letter-spacing="0.08em">DIAKINESIS</text>
-  ${dInner}
+    draw(first+k+1,v,inner,{steps,clips:twist?[cut(outer,u,u,steps)]:[]});
+    draw(first+k+1,u,outer,{steps,z:1});
+   }
+  });
+ }
+ function group(first,last,join=0){
+  if(first===last)rod(first,join);
+  else rings(first,last,join);
+ }
+ function connect(){
+  const [left,right]=ports;
+  const i=left.top,j=i<2?1-i:5-i;
+  if(i===right.top){
+   straight(at,i,left.x,-D,right.x,-D);
+   straight(at,j,left.x,D,right.x,D);
+  }else{
+   // A change in sister order is a twist, not another chiasma.
+   const swap=sign=>t=>{
+    const f=clamp((t-.5)*Math.max(1,(right.x-left.x)/(W*5))+.5,0,1);
+    return [mix(left.x,right.x,t),sign*D*cos(PI*f)];
+   };
+   const steps=Math.max(16,Math.ceil((right.x-left.x)/W)*2);
+   draw(at,j,swap(1),{steps,clips:[cut(swap(-1),i,i,steps)]});
+   draw(at,i,swap(-1),{steps,z:1});
+  }
+ }
+ // A free fragment is a single pair of sisters with no exchange.
+ function univalent(start,end,interval,x,y){
+  const left=start===0,right=end===100;
+  const pair=left&&right?2-split:split;
+  const half=minSize(L*(end-start)/100,2.35*W)/2;
+  for(const i of [pair,pair+1]){
+   const sy=i%2?1:-1,v=y+sy*D;
+   straight(interval,i,x,v,x-half-(left?extra(i):0)+widths[i],v,{cap:sy,tip:left?'left':'break-right'});
+   straight(interval,i,x,v,x+half+(right?extra(i):0)-widths[i],v,{cap:-sy,tip:right?'right':'break-left'});
+  }
+ }
+ if(stage==='p'||!N)paired(stage==='p');
+ else if(at<0)group(0,N-1);
+ else if(N===1){
+  const distance=2*D+W*2.6;
+  univalent(0,100,0,0,-distance);
+  univalent(0,s.breakpoint,0,0,0);
+  univalent(s.breakpoint,100,1,0,distance);
+ }else if(open){
+  group(0,at-1,1);
+  group(at+1,N-1,-1);
+  connect();
+ }else{
+  group(at===0?1:0,at===0?N-1:N-2);
+  const x=(xmin+xmax)/2,y=ymax+D+W*2;
+  if(at===0)univalent(0,s.breakpoint,0,x,y);
+  else univalent(s.breakpoint,100,N,x,y);
+ }
+ if(dots.length)markers(dots);
+ const pad=clamp(W*.8,8,22);
+ const box=[xmin-pad,ymin-pad,xmax-xmin+2*pad,ymax-ymin+2*pad];
+ const bounds='M'+point(box.slice(0,2))+'h'+num(box[2])+'v'+num(box[3])+'h'+num(-box[2])+'Z';
+ return {box,expanded,defs:defs.join('\n').replaceAll('@bounds',bounds),content:paths.sort((a,b)=>a.z-b.z).map(p=>p.svg).join('\n')+
+    (notes.length?'\n<g pointer-events="none">'+notes.join('')+'</g>':'')};
+}
+
+const stages={p:'Pachytene',d:'Diakinesis'};
+const names=Object.keys(stages);
+let diagrams={},trace=-1,layout='stack';
+const views={p:{z:1,x:0,y:0},d:{z:1,x:0,y:0}};
+const before=[],after=[];
+let toastTimer;
+function toast(msg){
+ $('toast').textContent=msg;$('toast').hidden=false;
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3200);
+}
+function saveStep(previous=state){
+ before.push(structuredClone(previous));if(before.length>100)before.shift();
+ after.length=0;
+}
+function edit(action){
+ const old=structuredClone(state);
+ action();
+ if(JSON.stringify(old)!==JSON.stringify(state))saveStep(old);
+ refresh();
+}
+function travel(from,to){
+ if(!from.length)return;
+ to.push(state);state=from.pop();refresh();
+}
+function resetView(key){
+ Object.assign(views[key],{z:1,x:0,y:0});transform(key);
+}
+function transform(key){
+ const v=views[key],canvas=$(key),svg=canvas.querySelector('svg');
+ if(!svg)return;
+ const w=canvas.clientWidth,h=canvas.clientHeight,box=diagrams[key].box;
+ const ratio=Math.min(w/box[2],h/box[3])*v.z;
+ const maxX=Math.max(0,(box[2]*ratio-w)/2),maxY=Math.max(0,(box[3]*ratio-h)/2);
+ v.x=clamp(v.x,-maxX,maxX);v.y=clamp(v.y,-maxY,maxY);
+ svg.style.transform=`translate(${v.x}px,${v.y}px) scale(${v.z})`;
+ canvas.classList.toggle('pannable',!!(maxX||maxY));
+ $(key+'Zoom').textContent=Math.round(v.z*100)+'%';
+ $(key+'Plus').disabled=v.z>=6;$(key+'Minus').disabled=v.z<=.5;
+}
+function highlight(idx,products){
+ for(const el of all('.canvas [data-product]')){
+  const dim=idx!==-1&&el.dataset.product!==products[idx];
+  el.classList.toggle('dim',dim);
+  let parent=el.parentElement;
+  while(parent.hasAttribute('clip-path')){
+   parent.style.clipPath=idx!==-1&&!dim?'none':'';
+   parent=parent.parentElement;
+  }
+ }
+}
+function selectTrace(idx){
+ const {products,intervals,events,at}=topology(state);
+ if(idx>=products.length)idx=-1;
+ trace=idx;
+ for(const b of all('[data-trace]'))b.setAttribute('aria-pressed',+b.dataset.trace===idx);
+ const route=$('route');
+ route.hidden=idx===-1;
+ if(idx!==-1){
+  const steps=intervals.map(t=>t.indexOf(idx));
+  let output='<strong>'+products[idx]+'</strong>';
+  if(idx>=4)output+=' from break at '+state.breakpoint+'%';
+  for(let k=1;k<steps.length;k++){
+   if(steps[k]===steps[k-1])continue;
+   if(k-1===at){
+    if(steps[k]===-1)output+=' &nbsp;→&nbsp; Break '+state.breakpoint+'%';
+    continue;
+   }
+   output+=' &nbsp;→&nbsp; '+events[k-1][0]+'% &nbsp;<strong>'+lanes[steps[k]]+'</strong>';
+  }
+  route.innerHTML=output.includes('→')?output:output+' &nbsp;·&nbsp; No exchanges';
+ }
+ highlight(idx,products);
+}
+function render(){
+ const n=state.events.length;
+ $('pBadge').textContent=n+' crossover'+(n===1?'':'s');
+ $('dBadge').textContent=['Univalents','Rod bivalent','Ring bivalent'][n]|| (n-1)+'-ring chain';
+ if(state.fission){
+  const {at}=topology(state);
+  $('dBadge').textContent=!n?'3 univalents':at===0||at===n?'Bivalent + univalent':
+    n===2?'Open trivalent':'Trivalent · '+(n-2)+' ring'+(n===3?'':'s');
+ }
+ for(const key of names){
+  const d=diagrams[key]=diagram(state,key);
+  const [x,y,w,h]=d.box;
+  const margin=key==='p' ? .072 : .018;
+  $(key).innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${point([x-margin*w,y,w+2*margin*w,h])}" role="img" aria-label="${stages[key]}, ${$(key+'Badge').textContent}"><defs>${d.defs}</defs>${d.content}</svg>`;
+  transform(key);
+ }
+ selectTrace(trace);
+}
+function exportSVG(which){
+ const both=which==='both',keys=both?names:[which],side=both&&layout==='side';
+ const title=state.titles?30:0,gutter=24;
+ const boxes=keys.map(k=>diagrams[k].box);
+ const sum=(a,b)=>a+b,ws=boxes.map(b=>b[2]),hs=boxes.map(b=>b[3]+title);
+ const width=side?ws.reduce(sum)+gutter:Math.max(...ws);
+ const height=side?Math.max(...hs):hs.reduce(sum)+(both?gutter:0);
+ let x=0,y=0;
+ const groups=keys.map((key,i)=>{
+  const [left,top,w,h]=boxes[i];
+  const dx=side?x:(width-w)/2,dy=side?(height-h-title)/2:y;
+  const label=title?`<text x="${num(dx+w/2)}" y="${num(dy+20)}" font-family="Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#223048">${stages[key]}</text>`:'';
+  x+=w+gutter;y+=h+title+gutter;
+  return label+`<g id="${stages[key].toLowerCase()}" transform="translate(${num(dx-left)} ${num(dy+title-top)})">\n${diagrams[key].content}\n</g>`;
+ });
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="${num(width)}" height="${num(height)}" viewBox="0 0 ${num(width)} ${num(height)}">
+<title>${keys.map(k=>stages[k]).join(' and ')}</title>
+<desc>${state.events.map(([p,a,b])=>p+'% '+lanes[a]+' ↔ '+lanes[b]).join(', ')||'No crossovers'}${state.fission?'. Homolog '+state.fission+' fission at '+state.breakpoint+'%':''}</desc>
+<metadata>${JSON.stringify(state)}</metadata>
+<defs>${keys.map(k=>diagrams[k].defs).join('\n')}</defs>
+${state.paper?'<rect width="100%" height="100%" fill="#fff"/>':''}
+${groups.join('\n')}
 </svg>`;
-    }
-
-    /**
-     * =========================================================================
-     * UI RENDERING, TRACEABILITY INSPECTOR, ZOOM/PAN & EVENT HANDLERS
-     * =========================================================================
-     */
-    function applyTraceState(traceId) {
-      const root = document.getElementById('workspace-root');
-      if (!traceId || traceId === 'ALL') {
-        root.classList.remove('trace-active');
-        root.removeAttribute('data-trace');
-      } else {
-        root.classList.add('trace-active');
-        root.setAttribute('data-trace', traceId);
-      }
-    }
-
-    function applyDiakTransform() {
-      const el = document.getElementById('diakinesis-container');
-      el.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.diakZoom / 100})`;
-    }
-
-    function applyPachyTransform() {
-      const el = document.getElementById('pachytene-container');
-      el.style.transform = `scale(${state.pachyZoom / 100})`;
-    }
-
-    function bindHoverTrace() {
-      document.querySelectorAll('.chromatid-el').forEach(el => {
-        el.addEventListener('mouseenter', () => {
-          if (state.lockedTrace === 'ALL') applyTraceState(el.getAttribute('data-strand'));
-        });
-        el.addEventListener('mouseleave', () => {
-          if (state.lockedTrace === 'ALL') applyTraceState('ALL');
-        });
-        el.addEventListener('click', () => {
-          if (window._wasDragging) return;
-          const sid = el.getAttribute('data-strand');
-          setLockedTrace(state.lockedTrace === sid ? 'ALL' : sid);
-        });
-      });
-    }
-
-    function setLockedTrace(sid) {
-      state.lockedTrace = sid;
-      applyTraceState(sid);
-      document.querySelectorAll('.trace-btn').forEach(btn => {
-        const active = btn.dataset.traceBtn === sid;
-        btn.className = active
-          ? 'trace-btn px-2 py-0.5 text-xs font-mono font-semibold rounded bg-slate-900 text-white transition'
-          : 'trace-btn px-2 py-0.5 text-xs font-mono font-semibold rounded text-slate-600 hover:bg-white transition';
-      });
-    }
-
-    function renderAll() {
-      try {
-        const pachy = generatePachyteneSVG('pachy');
-        document.getElementById('pachytene-container').innerHTML = pachy.svg;
-      } catch (err) {
-        console.error('Pachytene render error:', err);
-        document.getElementById('pachytene-container').innerHTML = `<div class="text-xs text-rose-600 p-4">Render error in Pachytene view.</div>`;
-      }
-
-      try {
-        const diak = generateDiakinesisSVG('diak');
-        document.getElementById('diakinesis-container').innerHTML = diak.svg;
-      } catch (err) {
-        console.error('Diakinesis render error:', err);
-        document.getElementById('diakinesis-container').innerHTML = `<div class="text-xs text-rose-600 p-4">Render error in Diakinesis view.</div>`;
-      }
-
-      applyPachyTransform();
-      applyDiakTransform();
-      renderSidebarCrossovers();
-      bindHoverTrace();
-      applyTraceState(state.lockedTrace);
-    }
-
-    function renderSidebarCrossovers() {
-      const cos = getSortedCOs();
-      document.getElementById('co-count-badge').textContent = cos.length;
-      const list = document.getElementById('sidebar-co-list');
-      if (cos.length === 0) {
-        list.innerHTML = `<div class="text-xs text-slate-400 italic py-2 text-center bg-slate-50 rounded-lg border border-dashed border-slate-200">No crossovers (Univalents)</div>`;
-        return;
-      }
-      list.innerHTML = cos.map((co, i) => `
-        <div class="flex items-center justify-between px-2.5 py-1.5 bg-slate-50 border border-slate-200/80 rounded-lg text-xs">
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-slate-700">CO${i + 1}</span>
-            <span class="font-mono text-[11px] bg-white px-1.5 py-0.5 rounded border border-slate-200 text-blue-700">${co.pos}%</span>
-            <span class="text-[11px] text-slate-500">${co.strandA}↔${co.strandB}</span>
-          </div>
-          <button onclick="removeCrossover(${co.id})" class="text-slate-400 hover:text-rose-600 p-0.5 transition" title="Remove">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6L6 18M6 6l12 12"/></svg>
-          </button>
-        </div>
-      `).join('');
-    }
-
-    function renderModalCrossovers() {
-      const cos = getSortedCOs();
-      const container = document.getElementById('modal-co-list');
-      if (cos.length === 0) {
-        container.innerHTML = `<div class="text-center py-8 text-slate-400"><p class="text-sm font-medium text-slate-600 mb-1">No crossovers defined</p><p class="text-xs">Click "Add Crossover" below to place a chiasma.</p></div>`;
-        return;
-      }
-      container.innerHTML = cos.map((co, i) => `
-        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-800">Crossover #${i + 1}</span>
-            <button onclick="removeCrossover(${co.id}, true)" class="text-xs text-rose-500 hover:text-rose-700 font-medium">Remove</button>
-          </div>
-          <div class="flex items-center gap-3">
-            <span class="text-xs text-slate-500 w-14">Position</span>
-            <input type="range" min="5" max="95" value="${co.pos}" oninput="updateCrossover(${co.id}, 'pos', Number(this.value))" class="flex-1 h-1.5 cursor-pointer" />
-            <div class="flex items-center gap-1">
-              <input type="number" min="5" max="95" value="${co.pos}" onchange="updateCrossover(${co.id}, 'pos', Math.max(5, Math.min(95, Number(this.value))))" class="w-14 text-right text-xs font-mono border border-slate-200 rounded px-1.5 py-0.5" />
-              <span class="text-xs text-slate-400">%</span>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-3 pt-1">
-            <div>
-              <label class="block text-[11px] font-medium text-slate-500 mb-1">Homolog A Chromatid</label>
-              <select onchange="updateCrossover(${co.id}, 'strandA', this.value)" class="w-full text-xs border border-slate-200 rounded-lg px-2 py-1.5 bg-slate-50">
-                <option value="A1" ${co.strandA === 'A1' ? 'selected' : ''}>A1 (Outer)</option>
-                <option value="A2" ${co.strandA === 'A2' ? 'selected' : ''}>A2 (Inner)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-medium text-slate-500 mb-1">Homolog B Chromatid</label>
-              <select onchange="updateCrossover(${co.id}, 'strandB', this.value)" class="w-full text-xs border border-slate-200 rounded-lg px-2 py-1.5 bg-slate-50">
-                <option value="B1" ${co.strandB === 'B1' ? 'selected' : ''}>B1 (Inner)</option>
-                <option value="B2" ${co.strandB === 'B2' ? 'selected' : ''}>B2 (Outer)</option>
-              </select>
-            </div>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function addCrossover(fromModal = false) {
-      const cos = getSortedCOs();
-      let newPos = 50;
-      if (cos.length > 0) {
-        const gaps = [{ start: 5, end: cos[0].pos }];
-        for (let i = 0; i < cos.length - 1; i++) gaps.push({ start: cos[i].pos, end: cos[i + 1].pos });
-        gaps.push({ start: cos[cos.length - 1].pos, end: 95 });
-        gaps.sort((a, b) => (b.end - b.start) - (a.end - a.start));
-        newPos = Math.round((gaps[0].start + gaps[0].end) / 2);
-      }
-      state.crossovers.push({ id: state.nextId++, pos: clamp(newPos, 5, 95), strandA: 'A2', strandB: 'B1' });
-      renderAll();
-      if (fromModal) renderModalCrossovers();
-    }
-
-    window.removeCrossover = (id, fromModal = false) => {
-      state.crossovers = state.crossovers.filter(c => c.id !== id);
-      renderAll();
-      if (fromModal) renderModalCrossovers();
-    };
-
-    window.updateCrossover = (id, field, value) => {
-      const co = state.crossovers.find(c => c.id === id);
-      if (co) {
-        co[field] = value;
-        renderAll();
-        if (field === 'pos') renderModalCrossovers();
-      }
-    };
-
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      document.getElementById('toast-msg').textContent = msg;
-      toast.classList.remove('opacity-0', 'translate-y-2');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => toast.classList.add('opacity-0', 'translate-y-2'), 2400);
-    }
-
-    function downloadSVG(svgContent, filename) {
-      const blob = new Blob([svgContent], { type: 'image/svg+xml;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = filename;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast(`Downloaded ${filename}`);
-    }
-
-    function copyTextToClipboard(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); showToast('Combined SVG copied to clipboard!'); }
-      catch { showToast('Copy failed — please use Download SVG.'); }
-      document.body.removeChild(ta);
-    }
-
-    function initEvents() {
-      // Trace buttons
-      document.querySelectorAll('.trace-btn').forEach(btn => {
-        btn.addEventListener('click', () => setLockedTrace(btn.dataset.traceBtn));
-      });
-
-      // Pachytene Zoom
-      const setPachyZoomUI = (z) => {
-        state.pachyZoom = z;
-        document.querySelectorAll('.pzoom-btn').forEach(b => {
-          b.className = Number(b.dataset.pzoom) === z
-            ? 'pzoom-btn px-2 py-0.5 rounded font-semibold bg-blue-50 text-blue-700 transition'
-            : 'pzoom-btn px-2 py-0.5 rounded font-medium text-slate-600 hover:text-slate-900 transition';
-        });
-        applyPachyTransform();
-      };
-      document.querySelectorAll('.pzoom-btn').forEach(btn => {
-        btn.addEventListener('click', () => setPachyZoomUI(Number(btn.dataset.pzoom)));
-      });
-      document.getElementById('btn-reset-pachy').addEventListener('click', () => setPachyZoomUI(100));
-
-      // Diakinesis Zoom & Pan
-      const setZoomUI = (z) => {
-        state.diakZoom = z;
-        document.querySelectorAll('.zoom-btn').forEach(b => {
-          b.className = Number(b.dataset.zoom) === z
-            ? 'zoom-btn px-2 py-0.5 rounded font-semibold bg-blue-50 text-blue-700 transition'
-            : 'zoom-btn px-2 py-0.5 rounded font-medium text-slate-600 hover:text-slate-900 transition';
-        });
-        applyDiakTransform();
-      };
-      document.querySelectorAll('.zoom-btn').forEach(btn => {
-        btn.addEventListener('click', () => setZoomUI(Number(btn.dataset.zoom)));
-      });
-      document.getElementById('btn-reset-view').addEventListener('click', () => {
-        state.panX = 0; state.panY = 0; setZoomUI(100);
-      });
-
-      const vp = document.getElementById('diakinesis-viewport');
-      let isDragging = false, startX = 0, startY = 0, startPanX = 0, startPanY = 0;
-      vp.addEventListener('mousedown', (e) => {
-        if (e.button !== 0) return;
-        isDragging = true;
-        window._wasDragging = false;
-        startX = e.clientX; startY = e.clientY;
-        startPanX = state.panX; startPanY = state.panY;
-        vp.classList.add('is-panning');
-      });
-      window.addEventListener('mousemove', (e) => {
-        if (!isDragging) return;
-        const dx = e.clientX - startX;
-        const dy = e.clientY - startY;
-        if (Math.hypot(dx, dy) > 3) window._wasDragging = true;
-        state.panX = startPanX + dx;
-        state.panY = startPanY + dy;
-        applyDiakTransform();
-      });
-      window.addEventListener('mouseup', () => {
-        if (!isDragging) return;
-        isDragging = false;
-        vp.classList.remove('is-panning');
-        setTimeout(() => { window._wasDragging = false; }, 0);
-      });
-
-      // Presets
-      document.querySelectorAll('.preset-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const list = PRESETS[btn.dataset.preset] || [];
-          state.crossovers = list.map(item => ({ id: state.nextId++, ...item }));
-          state.panX = 0; state.panY = 0;
-          renderAll();
-          showToast(`Preset: ${btn.querySelector('div').textContent}`);
-        });
-      });
-
-      // Modal
-      const modal = document.getElementById('co-modal');
-      const openModal = () => { renderModalCrossovers(); modal.classList.remove('hidden'); modal.classList.add('flex'); };
-      const closeModal = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
-      document.getElementById('btn-open-co-modal').addEventListener('click', openModal);
-      document.getElementById('btn-close-co-modal').addEventListener('click', closeModal);
-      document.getElementById('btn-modal-done').addEventListener('click', closeModal);
-      document.getElementById('btn-quick-add-co').addEventListener('click', () => addCrossover(false));
-      document.getElementById('btn-modal-add-co').addEventListener('click', () => addCrossover(true));
-      document.getElementById('btn-modal-clear-co').addEventListener('click', () => { state.crossovers = []; renderAll(); renderModalCrossovers(); });
-      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
-
-      // Sliders
-      const syncNR = (rId, nId, key) => {
-        const r = document.getElementById(rId), n = document.getElementById(nId);
-        r.addEventListener('input', () => { state[key] = Number(r.value); n.value = r.value; renderAll(); });
-        n.addEventListener('change', () => {
-          const v = clamp(Number(n.value), Number(r.min), Number(r.max));
-          state[key] = v; r.value = v; n.value = v; renderAll();
-        });
-      };
-      syncNR('inp-length', 'num-length', 'length');
-      syncNR('inp-width', 'num-width', 'width');
-      document.getElementById('inp-sister-gap').addEventListener('input', (e) => {
-        state.sisterGap = Number(e.target.value);
-        document.getElementById('val-sister-gap').textContent = `${state.sisterGap}px`;
-        renderAll();
-      });
-      document.getElementById('inp-homolog-gap').addEventListener('input', (e) => {
-        state.homologGap = Number(e.target.value);
-        document.getElementById('val-homolog-gap').textContent = `${state.homologGap}px`;
-        renderAll();
-      });
-
-      // Colors
-      document.getElementById('chk-sync-sisters').addEventListener('change', (e) => {
-        state.syncSisters = e.target.checked;
-        if (state.syncSisters) {
-          state.colors.A2 = state.colors.A1; state.colors.B2 = state.colors.B1;
-          document.getElementById('col-A2').value = state.colors.A1;
-          document.getElementById('col-B2').value = state.colors.B1;
-          renderAll();
-        }
-      });
-      ['A1', 'A2', 'B1', 'B2'].forEach(k => {
-        document.getElementById(`col-${k}`).addEventListener('input', (e) => {
-          state.colors[k] = e.target.value;
-          if (state.syncSisters) {
-            if (k === 'A1') { state.colors.A2 = e.target.value; document.getElementById('col-A2').value = e.target.value; }
-            if (k === 'A2') { state.colors.A1 = e.target.value; document.getElementById('col-A1').value = e.target.value; }
-            if (k === 'B1') { state.colors.B2 = e.target.value; document.getElementById('col-B2').value = e.target.value; }
-            if (k === 'B2') { state.colors.B1 = e.target.value; document.getElementById('col-B1').value = e.target.value; }
-          }
-          renderAll();
-        });
-      });
-
-      document.querySelectorAll('.palette-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const p = PALETTES[btn.dataset.palette];
-          state.colors = { A1: p.A1, A2: p.A2, B1: p.B1, B2: p.B2 };
-          ['A1', 'A2', 'B1', 'B2'].forEach(k => document.getElementById(`col-${k}`).value = p[k]);
-          renderAll();
-        });
-      });
-
-      // Transition Style
-      document.querySelectorAll('.trans-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.transitionStyle = btn.dataset.transition;
-          document.querySelectorAll('.trans-btn').forEach(b => b.className = 'trans-btn py-1 text-[11px] font-medium rounded-md text-slate-600 hover:text-slate-900 transition');
-          btn.className = 'trans-btn py-1 text-[11px] font-semibold rounded-md bg-white text-blue-700 shadow-xs transition';
-          renderAll();
-        });
-      });
-
-      // Toggles
-      document.getElementById('chk-halo').addEventListener('change', (e) => { state.showHalo = e.target.checked; renderAll(); });
-      document.getElementById('chk-markers').addEventListener('change', (e) => { state.showMarkers = e.target.checked; renderAll(); });
-      document.getElementById('chk-strand-labels').addEventListener('change', (e) => { state.showStrandLabels = e.target.checked; renderAll(); });
-
-      // Layout toggle
-      const grid = document.getElementById('canvas-grid');
-      const btnStack = document.getElementById('btn-layout-stack');
-      const btnSide = document.getElementById('btn-layout-side');
-      btnStack.addEventListener('click', () => {
-        grid.className = 'grid grid-cols-1 gap-5 m-auto w-full max-w-5xl transition-all duration-200';
-        btnStack.className = 'px-2.5 py-1 text-xs font-semibold rounded-md bg-white text-blue-700 shadow-xs transition';
-        btnSide.className = 'px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition';
-      });
-      btnSide.addEventListener('click', () => {
-        grid.className = 'grid grid-cols-1 xl:grid-cols-2 gap-5 m-auto w-full max-w-6xl transition-all duration-200';
-        btnSide.className = 'px-2.5 py-1 text-xs font-semibold rounded-md bg-white text-blue-700 shadow-xs transition';
-        btnStack.className = 'px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition';
-      });
-
-      // Exports
-      const dlPachy = () => downloadSVG(generatePachyteneSVG('exp-p').svg, 'pachytene.svg');
-      const dlDiak = () => downloadSVG(generateDiakinesisSVG('exp-d').svg, 'diakinesis.svg');
-      document.getElementById('btn-dl-pachytene').addEventListener('click', dlPachy);
-      document.getElementById('btn-hdr-pachytene').addEventListener('click', dlPachy);
-      document.getElementById('btn-dl-diakinesis').addEventListener('click', dlDiak);
-      document.getElementById('btn-hdr-diakinesis').addEventListener('click', dlDiak);
-      document.getElementById('btn-download-combined').addEventListener('click', () => downloadSVG(generateCombinedSVG(), 'meiotic-bivalent-combined.svg'));
-      document.getElementById('btn-copy-svg').addEventListener('click', () => copyTextToClipboard(generateCombinedSVG()));
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      initEvents();
-      renderAll();
-    });
-  </script>
+}
+async function copySVG(which){
+ const svg=exportSVG(which);
+ try{await navigator.clipboard.writeText(svg);toast((which==='p'?'Pachytene':which==='d'?'Diakinesis':'Combined')+' SVG copied');return}
+  catch{
+   const ta=document.createElement('textarea');
+   ta.value=svg;document.body.append(ta);ta.select();
+   const ok=document.execCommand('copy');ta.remove();
+   if(ok){toast('SVG copied');return}
+   toast('Clipboard unavailable.');
+  }
+}
+function save(which){
+ const svg=exportSVG(which);
+ const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download=(stages[which]?.toLowerCase()||'meiotic-crossovers')+'.svg';
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function saveSession(){
+ const session={format:'crossover-studio-session',version:1,state,layout};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(session,null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download='crossover-session.json';
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+ toast('Session saved as JSON');
+}
+async function loadSession(ev){
+ const file=ev.target.files?.[0];ev.target.value='';
+ if(!file)return;
+ try{
+  const session=JSON.parse(await file.text()),s=session.state;
+  if(session.format!=='crossover-studio-session'||session.version!==1||!s||
+   !Array.isArray(s.events)||!Array.isArray(s.colors)||s.colors.length!==4||
+   !Array.isArray(s.widths)||s.widths.length!==4||!Array.isArray(s.lengths)||s.lengths.length!==4||
+   !s.events.every(e=>Array.isArray(e)&&e.length===3&&Number.isFinite(e[0])&&e[0]>.0&&e[0]<100&&
+    Number.isInteger(e[1])&&e[1]>=0&&e[1]<=1&&Number.isInteger(e[2])&&e[2]>=2&&e[2]<=3)||
+   !['','A','B'].includes(s.fission)||!Number.isFinite(s.breakpoint)||s.breakpoint<=0||s.breakpoint>=100||
+   s.events.some(([p],i)=>i>0&&p<=s.events[i-1][0])||
+   (s.fission&&s.events.some(([p])=>p===s.breakpoint))||
+   !s.colors.every(c=>/^#[\da-f]{6}$/i.test(c))||
+   !s.widths.every(n=>Number.isFinite(n)&&n>=6&&n<=36)||
+   !s.lengths.every(n=>Number.isFinite(n)&&n>=200&&n<=2400)||
+   ![s.gap,s.space].every(Number.isFinite)||s.gap<1||s.gap>12||s.space<8||s.space>100||
+   !['linkWidths','linkLengths','blend','gaps','labels','markers','titles','paper'].every(k=>typeof s[k]==='boolean')){
+   throw Error('This file is not a supported Crossover Studio session.');
+  }
+  const next={...initial,...s};
+  edit(()=>state=next);
+  setLayout(session.layout==='side'?'side':'stack');
+  before.length=0;after.length=0;refresh();
+  toast('Session loaded');
+ }catch(err){toast(err.message||'Could not load this session JSON.')}
+}
+function boards(){
+ for(const key of names){
+  const title=stages[key];
+  const tool=(suffix,iconName,hint)=>`<button id="${key+suffix}" title="${hint}" aria-label="${hint} · ${title}" class="ib" data-icon="${iconName}"></button>`;
+  $('boards').insertAdjacentHTML('beforeend',`<article><div class="cardhead"><div class="row"><h2>${title}</h2><span class="badge" id="${key}Badge"></span></div>
+   <div class="tools">${tool('Minus','minus','Zoom out')}<button class="zoom" id="${key}Zoom" title="Fit to view"></button>${tool('Plus','plus','Zoom in')}${tool('Fit','fit','Fit to view')}<i class="sep"></i>
+   <button class="ib" title="Copy ${title} SVG" aria-label="Copy ${title} SVG" data-copy-svg="${key}" data-icon="copy"></button><button class="ib" title="Download ${title} SVG" aria-label="Download ${title} SVG" data-save="${key}" data-icon="download"></button></div></div>
+   <div class="canvas" id="${key}"></div></article>`);
+  const canvas=$(key),v=views[key];
+  for(const [suffix,step] of [['Plus',.25],['Minus',-.25]]){
+   $(key+suffix).onclick=()=>{v.z=clamp(v.z+step,.5,6);transform(key)};
+  }
+  $(key+'Fit').onclick=$(key+'Zoom').onclick=()=>resetView(key);
+  new ResizeObserver(()=>transform(key)).observe(canvas);
+  let pan;
+  canvas.onpointerdown=ev=>{
+   if(ev.button!==0)return;
+   pan={ox:v.x,oy:v.y,x:ev.clientX,y:ev.clientY,target:ev.target.dataset.product};
+   canvas.setPointerCapture(ev.pointerId);
+  };
+  canvas.onpointermove=ev=>{
+   if(!pan)return;
+   const dx=ev.clientX-pan.x,dy=ev.clientY-pan.y;
+   if(Math.abs(dx)+Math.abs(dy)>4){
+    pan.moved=true;
+    canvas.classList.add('panning');v.x=pan.ox+dx;v.y=pan.oy+dy;transform(key);
+   }
+  };
+  canvas.onpointerup=()=>{
+   if(pan&&!pan.moved){
+    const idx=topology(state).products.indexOf(pan.target);
+    selectTrace(idx===trace?-1:idx);
+   }
+   pan=null;canvas.classList.remove('panning');
+  };
+  canvas.onpointercancel=()=>{pan=null;canvas.classList.remove('panning')};
+ }
+}
+function showRuler(){
+ $('ruler').querySelector('svg').innerHTML='<path d="M0 11H300" stroke="#bac6d8" stroke-width="2"/>'+
+ Array.from({length:21},(_,k)=>`<path d="M${15*k} ${k%5?8:5}V${k%5?14:17}" stroke="#acb9cd" stroke-width="1.25"/>`).join('');
+ $('ruler').querySelector('svg').setAttribute('viewBox','0 0 300 22');
+}
+const roundPos=n=>Math.round(n*10)/10;
+const conflict='Choose different positions for the breakpoint and crossover.';
+const atBreak=pos=>state.fission&&pos===state.breakpoint;
+const occupied=pos=>state.events.some(([p])=>pos===p);
+function showBreak(){
+ const enabled=!!state.fission;
+ $('breakRow').hidden=$('breakMark').hidden=!enabled;
+ for(const b of all('[data-fission]'))b.setAttribute('aria-pressed',state.fission===b.dataset.fission);
+ $('breakMark').style.left=state.breakpoint+'%';
+ $('breakRange').value=$('breakNum').value=state.breakpoint;
+ $('breakRange').style.setProperty('--value',state.breakpoint+'%');
+}
+function fissionControls(){
+ for(const b of all('[data-fission]'))b.onclick=()=>edit(()=>{
+  state.fission=b.dataset.fission;
+  if(state.fission&&occupied(state.breakpoint)){
+   const mid=largestGap(state.events.map(([p])=>p));
+   if(mid===undefined){state.fission='';toast('No free breakpoint available.');return}
+   state.breakpoint=mid;
+   toast('Breakpoint placed at '+mid+'% to avoid a crossover.');
+  }
+ });
+ numeric($('breakNum'),pos=>{
+  if(occupied(pos)){toast(conflict);return}
+  state.breakpoint=pos;
+ });
+ live($('breakRange'),value=>{
+  let p=+value;
+  const step=p>state.breakpoint ? .1 : -.1;
+  while(occupied(p))p=roundPos(p+step);
+  if(p>0&&p<100)state.breakpoint=p;
+  showBreak();
+ });
+}
+function eventsUI(){
+ const e=state.events;
+ $('count').textContent=e.length;
+ $('preset').value=Object.keys(presets).find(k=>JSON.stringify(presets[k])===JSON.stringify(e))||'custom';
+ $('presetIcon').innerHTML=`<svg viewBox="0 0 26 18" fill="none" stroke-width="2.3" stroke-linecap="round">
+ <path d="M2 5H24M2 13H24" stroke="#8b98ac"/>${e.slice(0,8).map(([p])=>`<path d="M${p*.22} 5l4 8m0-8-4 8" stroke="#3667dc"/>`).join('')}</svg>`;
+ $('handles').replaceChildren();
+ if($('events').children.length!==e.length||$('empty'))$('events').replaceChildren();
+ if(!e.length)$('events').innerHTML='<div id="empty">No crossovers</div>';
+ e.forEach(([p,a,b],k)=>{
+  const row=$('events').children[k]||document.createElement('div');row.className='event';
+  const pair=(start,val)=>`<div class="select"><select class="pair${lanes[start][0]}" aria-label="Crossover ${k+1}, homolog ${lanes[start][0]}">${[start,start+1].map(i=>`<option value="${i}" ${val===i?'selected':''}>${lanes[i]}</option>`).join('')}</select>${icon('down')}</div>`;
+  if(!row.isConnected)row.innerHTML=`<span class="ordinal">${k+1}</span><div class="unit"><input aria-label="Crossover ${k+1} position (%)" type="number" min="0.1" max="99.9" step="0.1" value="${p}"><span>%</span></div><i></i>${pair(0,a)}${icon('swap')}${pair(2,b)}
+  <button class="ib" title="Delete crossover ${k+1}" aria-label="Delete crossover ${k+1}">${icon('trash')}</button>`;
+  if(!row.isConnected)$('events').append(row);
+  const input=row.querySelector('input');
+  const handle=document.createElement('button');handle.className='handle';handle.setAttribute('role','slider');
+  const lo=k?roundPos(e[k-1][0]+.1):.1,hi=k<e.length-1?roundPos(e[k+1][0]-.1):99.9;
+  handle.setAttribute('aria-label','Move crossover '+(k+1));
+  handle.setAttribute('aria-valuemin',lo);handle.setAttribute('aria-valuemax',hi);
+  function move(pos){
+   handle.style.left=pos+'%';input.value=pos;handle.title='Crossover '+(k+1)+' · '+pos+'%';
+   handle.setAttribute('aria-valuenow',pos);
+  }
+  move(p);$('handles').append(handle);
+  function setPos(pos){
+   if(!Number.isFinite(pos)||pos<.1||pos>99.9||Math.abs(pos-roundPos(pos))>.00001){
+    toast('Enter 0.1–99.9% in steps of 0.1%.');input.value=p;return;
+   }
+   if(e.some(([q],i)=>k!==i&&pos===q)){toast('Each crossover needs a distinct position.');input.value=p;return}
+   if(atBreak(pos)){toast(conflict);input.value=p;return}
+   if(pos!==p)edit(()=>{e[k][0]=pos;e.sort((a,b)=>a[0]-b[0])});
+  }
+  input.onchange=()=>setPos(input.valueAsNumber);
+  row.querySelectorAll('select').forEach((select,i)=>{
+   select.value=e[k][i+1];
+   select.onchange=()=>edit(()=>e[k][i+1]=+select.value);
+  });
+  row.querySelector('button').onclick=()=>edit(()=>e.splice(k,1));
+  let start;
+  handle.onpointerdown=ev=>{
+   start=structuredClone(state);handle.setPointerCapture(ev.pointerId);
+   handle.classList.add('active');row.classList.add('hot');
+  };
+  handle.onpointermove=ev=>{
+   if(!start)return;
+   const box=$('ruler').getBoundingClientRect();
+   const pos=clamp(roundPos(100*(ev.clientX-box.left)/box.width),lo,hi);
+   if(!atBreak(pos)&&e[k][0]!==pos){move(pos);e[k][0]=pos;render()}
+  };
+  handle.onpointerup=handle.onpointercancel=()=>{
+   if(!start)return;
+   if(e[k][0]!==p)saveStep(start);
+   start=null;refresh();
+  };
+  handle.onkeydown=ev=>{
+   if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(ev.key))return;
+   ev.preventDefault();
+   const sign=['ArrowLeft','ArrowDown'].includes(ev.key)?-1:1;
+   let pos=clamp(roundPos(p+sign*(ev.shiftKey ? .1 : 1)),lo,hi);
+   if(atBreak(pos))pos=clamp(roundPos(pos+sign*.1),lo,hi);
+   setPos(pos);
+   $('handles').children[k]?.focus();
+  };
+ });
+}
+function largestGap(sites){
+ const positions=[0,...sites.sort((a,b)=>a-b),100];
+ let largest=0,pos;
+ for(let k=1;k<positions.length;k++){
+  const gap=positions[k]-positions[k-1];
+  if(gap>largest){largest=gap;pos=roundPos(positions[k-1]+gap/2)}
+ }
+ if(largest>=.19)return pos;
+}
+function addEvent(){
+ const e=state.events,sites=e.map(r=>r[0]);
+ if(state.fission)sites.push(state.breakpoint);
+ const pos=largestGap(sites);
+ if(pos===undefined)return toast('No distinct positions left.');
+ edit(()=>{e.push([pos,1,2]);e.sort((a,b)=>a[0]-b[0])});
+ const row=$('events').children[e.findIndex(r=>r[0]===pos)];
+ row.scrollIntoView({block:'nearest'});row.querySelector('input').select();
+}
+function numeric(input,action){
+ input.onchange=()=>{
+  if(!input.value||!input.validity.valid){
+   toast(`Enter ${input.min}–${input.max} in steps of ${input.step}.`);refresh();return
+  }
+  edit(()=>action(+input.value));
+ };
+}
+function live(input,update){
+ let old;
+ input.oninput=()=>{
+  old??=structuredClone(state);update(input.value);render();
+ };
+ input.onchange=()=>{
+  if(old&&JSON.stringify(old)!==JSON.stringify(state))saveStep(old);
+  old=null;refresh();
+ };
+}
+function traceControls(){
+ const {products}=topology(state);
+ $('trace').innerHTML='<button data-trace="-1">All</button>'+products.map((name,i)=>`<button data-trace="${i}" title="Follow ${name} from ${i<4?'0%':'the breakpoint'}"><i class="dot"></i>${name}</button>`).join('');
+ all('[data-trace]').forEach(btn=>btn.onclick=()=>selectTrace(+btn.dataset.trace));
+}
+function controls(){
+ fissionControls();
+ const col=key=>`<div class="col">${key}<button id="link${key}" aria-label="Link ${key.toLowerCase()}s"></button></div>`;
+ $('strands').innerHTML='<div class="col">Strand</div><div class="col">Color</div>'+col('Width')+col('Length');
+ for(const [i,name] of lanes.entries()){
+  const number=(key,min,max)=>`<input type="number" aria-label="${name} ${key}" id="${key+i}" min="${min}" max="${max}" step="1" title="${key} in SVG units${key==='Length'?'. Extra length extends both ends of the shared map.':''}">`;
+  $('strands').insertAdjacentHTML('beforeend',`${i===2?'<div class="divider"></div>':''}<span class="tag">${name}</span>
+   <label class="swatch"><span></span><input type="color" id="color${i}" aria-label="${name} color"></label>
+   ${number('Width',6,36)}${number('Length',200,2400)}`);
+  live($('color'+i),v=>{state.colors[i]=v;swatches()});
+ }
+ for(const key of ['Width','Length']){
+  const linked='link'+key+'s',arr=key.toLowerCase()+'s';
+  $('link'+key).onclick=()=>edit(()=>{
+   state[linked]=!state[linked];if(state[linked])state[arr].fill(state[arr][0]);
+  });
+  lanes.forEach((_,i)=>numeric($(key+i),v=>{
+   if(state[linked])state[arr].fill(v);else state[arr][i]=v;
+  }));
+ }
+ for(const [key,label,min,max] of [['gap','Sister gap',1,12],['space','Homolog gap',8,100]]){
+  $('spacing').insertAdjacentHTML('beforeend',`<div class="control"><label for="${key}">${label}</label><input id="${key}" type="range" min="${min}" max="${max}" step="1">
+  <input id="${key}Num" aria-label="${label} in SVG units" type="number" min="${min}" max="${max}" step="1"></div>`);
+  numeric($(key+'Num'),v=>state[key]=v);
+  live($(key),v=>{state[key]=+v;spacing(key)});
+ }
+ for(const [name,colors] of Object.entries(palettes)){
+  const b=document.createElement('button');
+  b.innerHTML=[...new Set(colors)].map(c=>`<i class="dot" style="--color:${c}"></i>`).join('')+name;
+  b.onclick=()=>edit(()=>state.colors=colors.slice());$('paletteMenu').append(b);
+ }
+ all('[data-flag]').forEach(input=>input.onchange=()=>edit(()=>state[input.dataset.flag]=input.checked));
+ all('[data-blend]').forEach(btn=>btn.onclick=()=>edit(()=>state.blend=btn.dataset.blend==='true'));
+ all('[data-save]').forEach(btn=>btn.onclick=()=>save(btn.dataset.save));
+ all('[data-copy-svg]').forEach(btn=>btn.onclick=()=>copySVG(btn.dataset.copySvg));
+ all('[data-session=save]').forEach(btn=>btn.onclick=saveSession);
+ all('[data-session=load]').forEach(btn=>btn.onclick=()=>$('sessionFile').click());
+ $('sessionFile').onchange=loadSession;
+ all('[data-layout]').forEach(btn=>btn.onclick=()=>setLayout(btn.dataset.layout));
+ $('undo').onclick=()=>travel(before,after);$('redo').onclick=()=>travel(after,before);
+ $('preset').onchange=()=>edit(()=>{
+  const next=presets[$('preset').value];
+  if(next.some(([p])=>atBreak(p))){toast('Move the breakpoint first. This preset has a crossover at '+state.breakpoint+'%.');return}
+  state.events=structuredClone(next);
+ });
+ $('reset').onclick=()=>{
+  selectTrace(-1);setLayout('stack');names.forEach(resetView);edit(()=>state=structuredClone(initial));
+ };
+ $('add').onclick=addEvent;
+ showRuler();
+}
+function spacing(key){
+ const slider=$(key);
+ slider.value=$(key+'Num').value=state[key];
+ slider.style.setProperty('--value',(slider.value-slider.min)/(slider.max-slider.min)*100+'%');
+}
+function swatches(){
+ const dark=c=>'#'+c.slice(1).match(/../g).map(v=>Math.floor(parseInt(v,16)*.77).toString(16).padStart(2,'0')).join('');
+ $('events').style.setProperty('--pairA',dark(state.colors[0]));
+ $('events').style.setProperty('--pairB',dark(state.colors[3]));
+ state.colors.forEach((c,i)=>{
+  const input=$('color'+i);
+  if(input.value!==c)input.value=c;
+  input.parentElement.title=c;input.previousElementSibling.style.background=c;
+  document.querySelector(`[data-trace="${i}"] i`).style.setProperty('--color',c);
+  if(state.fission===lanes[i][0])document.querySelector(`[data-trace="${4+i%2}"] i`).style.setProperty('--color',c);
+ });
+}
+function refresh(){
+ $('undo').disabled=!before.length;$('redo').disabled=!after.length;
+ eventsUI();showBreak();traceControls();swatches();
+ for(const key of ['Width','Length']){
+  const btn=$('link'+key),linked=state['link'+key+'s'];
+  btn.innerHTML=icon(linked?'link':'unlink');btn.setAttribute('aria-pressed',linked);
+  btn.title=linked?'Unlink to edit each strand separately':'Link all strands to A1';
+  state[key.toLowerCase()+'s'].forEach((v,i)=>$(key+i).value=v);
+ }
+ ['gap','space'].forEach(spacing);
+ all('[data-flag]').forEach(input=>input.checked=state[input.dataset.flag]);
+ all('[data-blend]').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.blend===String(state.blend)));
+ render();
+}
+function setLayout(value){
+ layout=value;$('boards').classList.toggle('side',layout==='side');
+ all('[data-layout]').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.layout===layout));
+}
+function closeMenus(keep){
+ for(const b of all('[data-menu]')){
+  const open=b===keep&&$(b.dataset.menu).hidden;
+  $(b.dataset.menu).hidden=!open;b.setAttribute('aria-expanded',open);
+ }
+}
+document.addEventListener('click',ev=>{
+ if(ev.target.closest('#displayMenu'))return;
+ closeMenus(ev.target.closest('button[data-menu]'));
+});
+document.addEventListener('keydown',ev=>{
+ if(ev.key==='Escape'){closeMenus();selectTrace(-1)}
+ if(ev.target.type==='number'){
+  if(ev.key==='Enter')ev.target.blur();
+  return;
+ }
+ if((ev.metaKey||ev.ctrlKey)&&ev.key.toLowerCase()==='z'){
+  ev.preventDefault();$(ev.shiftKey?'redo':'undo').click();
+ }
+});
+boards();controls();
+all('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
+all('[data-menu]').forEach(el=>el.insertAdjacentHTML('beforeend',icon('down')));
+$('preset').insertAdjacentHTML('afterend',icon('down'));
+closeMenus();setLayout(layout);refresh();
+</script>
 </body>
 </html>
