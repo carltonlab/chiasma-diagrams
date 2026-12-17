@@ -1,0 +1,1180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crossover Studio</title>
+<style>
+*{box-sizing:border-box}
+:root{font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#202b40;--ink:#182337;--blue:#285cde;--muted:#647188;--line:#dfe4ec;--soft:#f4f6fa;--focus:#8eaefc;--shadow:0 1px 2px #18305608}
+body,h1,h2,p{margin:0}
+body{height:100dvh;display:flex;flex-direction:column;background:#f3f5f9}
+button,input,select{font:inherit;color:inherit;min-width:0;accent-color:var(--blue)}
+button,select,input[type=color],input[type=range],input[type=checkbox],label:has(input[type=checkbox]){cursor:pointer}
+button{border:1px solid transparent;background:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;font-weight:500;padding:0 10px;border-radius:7px;height:34px;font-size:13px}
+button:hover:not(:disabled){background:#eaf0f9;color:#163d9e}
+button:disabled{opacity:.36;cursor:default}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.icon{width:17px;height:17px;display:block;flex:none;pointer-events:none}
+.ib{padding:0;width:31px;height:31px;color:#5b687e;flex:none}
+.border,select,input[type=number]{background:white;border:1px solid #d9dfe9;border-radius:7px;box-shadow:var(--shadow)}
+header,.row,.actions,.heading,.toolbar,.cardhead,.tools{display:flex;align-items:center}
+header,.heading,.toolbar,.cardhead{justify-content:space-between}
+header{height:66px;flex:none;padding:0 26px 0 23px;background:white;border-bottom:1px solid var(--line);position:relative;z-index:5}
+h1{display:flex;align-items:center;gap:11px;font-size:19px;letter-spacing:-.65px;color:var(--ink);font-weight:680}
+h1 svg{width:34px;height:34px}
+.actions,.tools{gap:3px}
+.actions .primary{background:var(--blue);color:white;margin-left:12px;box-shadow:0 1px 2px #17357526;height:36px;padding:0 13px;font-weight:600;gap:9px}
+.actions .primary:hover{background:#184ccb;color:white}
+.sep{background:var(--line);width:1px;height:19px;margin:0 7px;flex:none}
+#reset{color:#4f5d72}
+main{display:grid;grid-template-columns:340px minmax(0,1fr);min-height:0;flex:1}
+aside{background:white;border-right:1px solid var(--line);overflow-y:auto}
+section{padding:21px 22px 22px;border-bottom:1px solid var(--line)}
+section:last-child{border-bottom:0}
+h2{font-size:15px;font-weight:640;color:var(--ink);letter-spacing:-.32px}
+.heading{margin-bottom:15px;min-height:24px}
+.heading h2,.cardhead .row{display:flex;align-items:center;gap:9px}
+.badge{display:inline-block;font-size:12px;border-radius:6px;background:#eff2f7;color:#606e84;line-height:21px;font-weight:500;padding:0 8px;letter-spacing:0}
+#count{line-height:20px;padding:0 6px;font-size:12px}
+#add{font-weight:580;color:var(--blue);padding:0 8px;gap:4px;height:28px;background:#eff4ff;border:1px solid #d8e4fe}
+#add:hover{background:#e2ebff}
+#add .icon{width:15px}
+.select{position:relative;display:grid;align-items:center}
+select{appearance:none;-webkit-appearance:none;padding:0 23px 0 10px;font-size:13px;height:34px;width:100%}
+.select .icon{position:absolute;right:8px;width:14px;color:#53627a}
+#preset{height:37px;padding-left:39px;font-weight:500}
+#presetIcon{position:absolute;left:10px;pointer-events:none;width:22px;display:flex}
+#presetIcon svg{width:22px}
+#ruler{position:relative;margin:14px 9px 6px;height:45px;touch-action:none}
+#ruler svg{width:100%;height:22px;overflow:visible;position:absolute;top:1px}
+.scale{display:flex;justify-content:space-between;position:absolute;top:28px;width:100%;color:var(--muted);font-size:10.5px}
+.scale span{width:0;display:flex;justify-content:center;white-space:nowrap}
+.handle{position:absolute;top:2px;width:15px;height:19px;padding:0;transform:translateX(-50%);border:2px solid white;background:var(--blue);box-shadow:0 0 0 1px #2756c7,0 1px 3px #1c39792e;border-radius:5px;cursor:ew-resize;touch-action:none}
+.handle:after{content:"";width:2px;height:7px;border-radius:1px;background:white}
+.handle:hover:not(:disabled),.handle:focus-visible,.handle.active{background:#143999;z-index:1}
+#events{display:grid;gap:9px}
+.event{display:grid;align-items:center;grid-template-columns:21px 1fr 8px 54px 17px 54px 24px;gap:6px}
+.event .ordinal{font-variant-numeric:tabular-nums;font-size:12px;color:#68758b;text-align:center;border-radius:5px;line-height:22px;background:var(--soft)}
+.event.hot .ordinal{background:#dbe7ff;color:#1446c4}
+.event .select .icon{right:5px;width:13px}
+.event select{padding-left:8px;padding-right:17px;font-size:12.5px;font-weight:550}
+.event .pairA{color:var(--pairA)}
+.event .pairB{color:var(--pairB)}
+.event .ib{width:24px}
+.event .ib:hover{color:#c44938;background:#fff0ed}
+.event>.icon{width:15px;color:#718097}
+.unit{display:flex;position:relative;align-items:center}
+.unit span{position:absolute;right:8px;font-size:12px;color:var(--muted);pointer-events:none}
+input[type=number]{font-size:13px;height:33px;width:100%;padding:0 8px;text-align:center;appearance:textfield;-moz-appearance:textfield;font-variant-numeric:tabular-nums}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.event input{padding-right:20px;padding-left:3px}
+select:hover,input[type=number]:hover,.border:hover{border-color:#b6c3d5}
+#empty{font-size:13px;color:var(--muted);text-align:center;padding-top:4px}
+.small{font-size:12px;color:var(--muted);height:26px;padding:0 4px;gap:5px}
+.small .icon{width:15px;height:15px}
+.grid{display:grid;grid-template-columns:1fr 57px 1fr 1fr;gap:8px 10px;align-items:center}
+.grid .col{font-size:11.5px;color:var(--muted);display:flex;height:20px;align-items:center;justify-content:center;gap:3px}
+.grid .col:first-child{justify-content:flex-start}
+.grid .col button{width:19px;height:21px;padding:0;color:#808da1}
+.grid .col button[aria-pressed=true]{color:var(--blue)}
+.col .icon{width:14px}
+.tag{font-weight:550;font-size:13px;display:flex;align-items:center;gap:8px}
+.swatch{width:100%;display:flex;position:relative;border-radius:6px;height:31px;align-items:center;justify-content:center}
+.swatch input{position:absolute;opacity:0;width:100%;height:100%;margin:0}
+.swatch:focus-within{outline:2px solid var(--focus);outline-offset:2px}
+.swatch span{box-shadow:inset 0 0 0 1px #1422381c;border-radius:5px;width:100%;height:26px;pointer-events:none}
+.grid input[type=number]{height:31px}
+.grid .divider{grid-column:1/-1;height:1px;background:#edf0f5;margin:2px 0}
+.control{display:grid;grid-template-columns:94px 1fr 57px;align-items:center;gap:10px;font-size:13px}
+.control + .control{margin-top:12px}
+.control input[type=number]{height:30px;font-size:12.5px}
+input[type=range]{width:100%;margin:0;appearance:none;background:transparent;height:20px}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,#3969dc var(--value),#e2e7ef var(--value));border-radius:8px}
+input[type=range]::-webkit-slider-thumb{height:14px;width:14px;background:white;border:2px solid #3564d9;border-radius:100%;appearance:none;margin-top:-5px;box-shadow:var(--shadow)}
+input[type=range]::-moz-range-track{background:#e2e7ef;border-radius:8px;height:4px}
+input[type=range]::-moz-range-thumb{background:white;border:2px solid var(--blue);border-radius:50%;height:11px;width:11px}
+.transition{display:flex;align-items:center;justify-content:space-between;margin-top:16px;font-size:13px}
+.segment{display:flex;align-items:center;padding:3px;border:1px solid var(--line);background:#e9edf4;border-radius:9px;gap:1px}
+.segment button{height:28px;font-size:12.5px;font-weight:500;padding:0 11px;color:#536077;border-radius:6px}
+.segment button[aria-pressed=true]{background:white;box-shadow:0 1px 3px #25365121;color:var(--ink)}
+.transition .segment{background:var(--soft);padding:2px}
+.transition button{height:26px;font-size:12px}
+#workspace{min-width:0;min-height:0;display:flex;flex-direction:column;padding:0 24px 22px}
+.toolbar{height:72px;flex:none;gap:12px}
+.trace-label{color:#546277;font-size:13px;font-weight:500;margin-right:12px}
+#trace button{gap:6px}
+.dot{width:9px;height:9px;background:var(--color);border-radius:50%;box-shadow:inset 0 0 0 1px #142b4312}
+.toolbar .tools{gap:12px}
+#layout button{padding:0;width:34px}
+#displayBtn{height:36px;gap:7px;color:#435167}
+#boards{display:grid;flex:1;min-height:0;gap:18px;grid-template-rows:minmax(205px, .78fr) minmax(270px,1.22fr);overflow:auto;grid-template-columns:minmax(0,1fr)}
+#boards.side{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(310px,1fr)}
+article{display:flex;flex-direction:column;min-height:0;min-width:0;background:white;box-shadow:0 1px 3px #25365106;border:1px solid #dce2eb;border-radius:13px;overflow:hidden}
+.cardhead{padding:14px 17px 0 21px;flex:none;gap:6px}
+.cardhead h2{font-size:16px;font-weight:630;letter-spacing:-.4px}
+.cardhead .badge{font-size:11.5px}
+.cardhead .tools{gap:1px}
+.zoom{font-size:12px;color:#59677c;width:43px;padding:0;font-variant-numeric:tabular-nums}
+.cardhead .ib{width:29px;height:29px}
+.canvas{flex:1;position:relative;overflow:hidden;margin:3px 6px 9px;min-height:0;touch-action:pan-y}
+.canvas.pannable{cursor:grab;touch-action:none}
+.canvas.panning{cursor:grabbing}
+.canvas svg{position:absolute;top:0;left:0;width:100%;height:100%;user-select:none}
+.canvas [data-product]{cursor:pointer;transition:opacity .12s}
+.canvas [data-product].dim{opacity:.14}
+.canvas.pannable [data-product]{cursor:inherit}
+.popup{position:relative}
+.menu{position:absolute;z-index:6;right:0;top:calc(100% + 7px);background:white;border-radius:11px;box-shadow:0 10px 32px #18233719,0 2px 6px #18233708;min-width:216px;border:1px solid var(--line);padding:5px}
+.menu button,.menu label{display:flex;width:100%;text-align:left;justify-content:flex-start;font-size:13px;font-weight:450;gap:10px;height:35px;white-space:nowrap;align-items:center;padding:0 10px}
+.menu hr{border:none;border-top:1px solid var(--line);margin:5px}
+.menu input{margin:0;width:15px;height:15px}
+.menu label:hover{background:var(--soft);border-radius:6px}
+.menu .dot{width:15px;height:15px;border-radius:4px}
+#paletteMenu{left:auto;right:0;min-width:205px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);padding:11px 16px;color:white;background:#202c43;border-radius:8px;box-shadow:0 3px 12px #25365126;font-size:13px;z-index:10;text-align:center}
+details{padding:15px 22px 20px;color:var(--muted);font-size:12.5px;line-height:1.45}
+summary{cursor:pointer;color:#52617a;font-weight:500}
+details p{margin-top:10px}
+#route{min-width:0;overflow:auto;white-space:nowrap;flex:none;margin:-2px 0 12px;font-size:13px;color:#4a5972}
+#route strong{font-weight:600;color:var(--ink)}
+[hidden]{display:none!important}
+@media(min-width:1500px){main{grid-template-columns:360px minmax(0,1fr)}section{padding:24px 25px}#workspace{padding:0 30px 28px}.toolbar{height:78px}}
+@media(max-height:800px){header{height:56px}.toolbar{height:60px}section{padding-top:15px;padding-bottom:16px}.heading{margin-bottom:11px}#boards{gap:12px}#workspace{padding-bottom:15px}.cardhead{padding-top:9px}.grid{row-gap:6px}}
+@media(max-width:1130px){#workspace{padding-left:15px;padding-right:15px}main{grid-template-columns:310px minmax(0,1fr)}section{padding-left:15px;padding-right:15px}.event{gap:4px}.side .badge{display:none}.side .cardhead{flex-wrap:wrap;padding:11px 10px 0}.toolbar .tools{gap:6px}.trace-label{margin-right:7px}#trace button{padding:0 8px}}
+@media(max-width:920px){.trace-label,#layout,#displayBtn span,.toolbar .tools .sep{display:none}#boards.side{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(205px,.78fr) minmax(270px,1.22fr)}.cardhead{padding:10px 11px 0}.cardhead .badge{display:none}}
+@media(max-width:750px){
+ body{height:auto}header{position:sticky;top:0;height:54px;padding:0 12px}h1{font-size:16px;gap:6px}h1 svg{width:27px}.actions{gap:0}.actions .primary{font-size:12px;padding:0 8px;margin-left:4px;gap:5px;height:31px}.actions .sep,#reset span,.primary .icon:first-child{display:none}#reset{padding:0;width:31px}
+ main{display:flex;flex-direction:column-reverse}aside{overflow:visible;border-right:none;border-top:1px solid var(--line)}section{padding:18px max(17px,calc(50% - 230px))}
+ #workspace{height:clamp(470px,65dvh,690px);padding:0 10px 12px}.toolbar{height:52px}#boards,#boards.side{grid-template-rows:.8fr 1.2fr;gap:10px}.cardhead h2{font-size:14px}.cardhead{padding:6px 9px 0 13px}.cardhead .ib{width:26px;height:26px}.canvas{margin:0 3px 4px}
+ .toolbar .segment button{height:25px;font-size:12px}#displayBtn{height:31px}#toast{min-width:250px}.event{gap:6px;grid-template-columns:22px 1fr 5px 1fr 18px 1fr 26px}
+}
+@media(max-width:380px){h1{font-size:14px}#reset,.primary .icon{display:none}#trace button{padding:0 6px}}
+#fission{padding-top:14px;padding-bottom:14px}
+#fission .segment{background:var(--soft)}
+#breakRow{margin-top:12px;grid-template-columns:82px 1fr 69px}
+#breakRow input[type=number]{padding-left:4px;padding-right:19px}
+#breakMark{position:absolute;width:3px;height:22px;top:1px;background:#923f98;transform:translateX(-50%);pointer-events:none}
+#trace{min-width:0}
+@media(max-width:1030px){#trace button{padding:0 6px}#trace .dot{display:none}}
+@media(max-width:430px){#trace button{padding:0 4px}#displayBtn{padding:0 6px}.toolbar{gap:4px}}
+</style>
+</head>
+<body>
+<header>
+<h1><svg viewBox="0 0 36 36" fill="none" stroke-width="4.3" stroke-linecap="round" aria-hidden="true"><path d="M3 5H33M3 12H10C17 12 19 24 26 24H33" stroke="#2e2e2e"/><path d="M3 31H33M3 24H10C17 24 19 12 26 12H33" stroke="white" stroke-width="8"/><path d="M3 31H33M3 24H10C17 24 19 12 26 12H33" stroke="#2e2e2e"/></svg>Crossover Studio</h1>
+<div class="actions">
+<button class="ib" id="undo" title="Undo (⌘/Ctrl Z)" aria-label="Undo" data-icon="undo"></button><button class="ib" id="redo" title="Redo (⌘/Ctrl Shift Z)" aria-label="Redo" data-icon="redo"></button>
+<i class="sep"></i><button id="reset" title="Reset to defaults" data-icon="reset"><span>Reset</span></button>
+<div class="popup">
+<button class="primary" data-menu="exportMenu" data-icon="download">Export SVG</button>
+<div class="menu" hidden id="exportMenu">
+<button data-save="both" data-icon="stack">Both stages</button><button data-save="p" data-icon="download">Pachytene</button><button data-save="d" data-icon="download">Diakinesis</button>
+<hr><button data-copy-svg="both" data-icon="copy">Copy combined SVG</button>
+<button data-session="save" data-icon="download">Save session JSON</button>
+<button data-session="load" data-icon="folder">Load session JSON</button>
+</div></div></div>
+</header>
+<input id="sessionFile" type="file" accept="application/json,.json" hidden>
+<main>
+<aside>
+<section>
+<div class="heading"><h2>Crossovers <span class="badge" id="count"></span></h2><button id="add" data-icon="plus">Add</button></div>
+<div class="select"><span id="presetIcon"></span><select id="preset" aria-label="Crossover preset">
+<option value="none">No crossovers</option><option value="rod">Single crossover</option><option value="ring">Double crossover</option><option value="internal">Double crossover · internal</option><option value="three">Double crossover · 3 strands</option><option value="four">Double crossover · 4 strands</option><option value="chain">Triple crossover</option><option value="multi">Four crossovers</option><option value="custom" disabled>Custom positions</option></select></div>
+<div id="ruler"><svg preserveAspectRatio="none" aria-hidden="true"></svg><div class="scale"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div><i id="breakMark" hidden></i><div id="handles"></div></div>
+<div id="events"></div>
+</section>
+<section id="fission">
+<div class="row" style="justify-content:space-between"><h2>Fission</h2>
+<div class="segment" role="group" aria-label="Fission homolog">
+<button data-fission="">Off</button><button data-fission="A">A</button><button data-fission="B">B</button>
+</div></div>
+<div class="control" id="breakRow" hidden><label for="breakRange">Breakpoint</label>
+<input id="breakRange" type="range" min="0.1" max="99.9" step="0.1">
+<div class="unit"><input type="number" id="breakNum" min="0.1" max="99.9" step="0.1" aria-label="Breakpoint (%)"><span>%</span></div></div>
+</section>
+<section>
+<div class="heading"><h2>Chromatids</h2><div class="popup"><button class="small" data-menu="paletteMenu" data-icon="palette">Palette</button><div id="paletteMenu" class="menu" hidden></div></div></div>
+<div class="grid" id="strands"></div>
+</section>
+<section>
+<div class="heading"><h2>Appearance</h2></div>
+<div id="spacing"></div>
+<div class="transition">Color change <div class="segment"><button data-blend="false">Sharp</button><button data-blend="true">Gradient</button></div></div>
+</section>
+<details><summary>Reading the diagrams</summary>
+<p>Each row exchanges the two selected parental segments at that position. Colors identify parental material. Strands of the same homolog can twist to reach the next junction without exchanging material.</p>
+<p>Click a strand or choose a trace to follow one product. Primed traces start at the breakpoint and run toward 100%. The break must be distinct from each crossover.</p>
+<p>At diakinesis the intact homolog spans the open interval. A fragment without a crossover appears separately as a univalent.</p>
+<p>Width and length use SVG units. Click the links to edit strands separately. The shortest strand defines the shared map. Extra length extends equally at both ends.</p>
+<p>SVG exports include all products at full size. Trace, pan and zoom only affect the preview.</p>
+</details>
+</aside>
+<div id="workspace">
+<div class="toolbar">
+<div class="row"><span class="trace-label">Trace</span><div class="segment" id="trace" role="group" aria-label="Trace chromatid from its starting end"></div></div>
+<div class="tools">
+<div class="popup"><button id="displayBtn" class="border" data-menu="displayMenu" data-icon="sliders" aria-label="Display options"><span>Display</span></button>
+<div class="menu" id="displayMenu" hidden>
+<label><input type="checkbox" data-flag="markers">Position labels</label>
+<label><input type="checkbox" data-flag="labels">Starting strand labels</label>
+<label><input type="checkbox" data-flag="gaps">Overpass gaps</label>
+<hr>
+<label><input type="checkbox" data-flag="titles">Stage titles in SVG</label>
+<label><input type="checkbox" data-flag="paper">White SVG background</label>
+</div></div>
+<div id="layout" class="segment"><button data-layout="stack" data-icon="stack" title="Stacked" aria-label="Stacked"></button><button data-layout="side" data-icon="side" title="Side by side" aria-label="Side by side"></button></div>
+</div>
+</div>
+<output id="route" hidden></output>
+<div id="boards"></div>
+</div>
+</main>
+<div role="status" hidden id="toast"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const all=sel=>[...document.querySelectorAll(sel)];
+const icons={
+ undo:'M9 5 3 11l6 6 M3 11h12a6 6 0 0 1 6 6v2',
+ redo:'m15 5 6 6-6 6m6-6H9a6 6 0 0 0-6 6v2',
+ reset:'M3 5v6h6M3.5 11a8.5 8.5 0 1 1 2 7',
+ download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',down:'m6 9 6 6 6-6',
+ stack:'M3 4h18v6H3zM3 14h18v6H3z',side:'M4 3h6v18H4zM14 3h6v18h-6z',
+ plus:'M5 12h14M12 5v14',minus:'M5 12h14',
+ fit:'M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5',
+ copy:'M9 9h12v12H9zM15 6V3H3v12h3',
+ folder:'M3 6h7l2 2h9v11H3zM3 10h18',
+ sliders:'M3 6h4m4 0h10M3 12h11m4 0h3M3 18h6m4 0h8 M11 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M13 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+ palette:'M12 3a9 9 0 1 0 0 18c4 0-1-5 3-5h2a5 5 0 0 0 4-5c0-4-4-8-9-8zM7 12h.5M9 8h.5m4-1h.5m3 4h.5',
+ trash:'M3.5 6h17M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
+ swap:'M3 8h17l-4-4M21 16H4l4 4',
+ link:'M10 14 14 10M8 11l-3 3a4.24 4.24 0 0 0 6 6l3-3m2-4 3-3a4.24 4.24 0 0 0-6-6l-3 3',
+ unlink:'M8 11l-3 3a4.24 4.24 0 0 0 6 6l3-3m2-4 3-3a4.24 4.24 0 0 0-6-6l-3 3M4 4l3 3m10 10 3 3',
+ info:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 11v5M12 7v.5'
+};
+const icon=name=>'<svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="'+icons[name]+'"/></svg>';
+const lanes=['A1','A2','B1','B2'];
+const presets={
+ none:[],rod:[[28,1,2]],ring:[[18,1,2],[82,1,2]],internal:[[32,1,2],[68,1,2]],
+ three:[[18,1,2],[82,0,2]],four:[[18,1,2],[82,0,3]],
+ chain:[[14,1,2],[50,1,3],[86,1,2]],multi:[[10,1,2],[36,1,3],[64,1,3],[90,1,2]]
+};
+const palettes={
+ 'Blue & coral':['#3065e8','#5486fa','#ff8368','#ef5c49'],
+ 'Blue & lavender':['#0080ff','#0080ff','#bfc4fa','#bfc4fa'],
+ 'Teal & amber':['#00877f','#00877f','#e79518','#e79518'],
+ 'Indigo & rose':['#5145c8','#5145c8','#e75482','#e75482'],
+ 'Four colors':['#3b63da','#049886','#ec9d18','#cf4073'],
+ 'Grayscale':['#323844','#323844','#adb5c1','#adb5c1']
+};
+const initial={events:presets.ring,fission:'',breakpoint:50,colors:Object.values(palettes)[0],widths:[18,18,18,18],lengths:[540,540,540,540],
+ linkWidths:true,linkLengths:true,gap:3,space:34,blend:false,gaps:true,labels:true,markers:true,titles:false,paper:false};
+let state=structuredClone(initial);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const mix=(a,b,t)=>a+(b-a)*t;
+const num=x=>{if(!Number.isFinite(x))throw Error('Invalid coordinate');return +x.toFixed(4)};
+const point=p=>p.map(num).join(' ');
+const {sin,cos,PI,hypot}=Math;
+
+// Each event separates two intervals. A crossover swaps tails. A break
+// starts two new products on the selected lanes, regardless of ancestry.
+function topology(s){
+ const events=s.events.slice(),split=s.fission==='A'?0:2;
+ const products=lanes.slice();
+ let at=-1;
+ if(s.fission){
+  at=events.filter(([p])=>p<s.breakpoint).length;
+  if(events[at]?.[0]===s.breakpoint)throw Error('Breakpoint coincides with a crossover');
+  events.splice(at,0,[s.breakpoint]);
+  products.push(lanes[split]+'′',lanes[split+1]+'′');
+ }
+ const intervals=[[0,1,2,3]];
+ for(const [,a,b] of events){
+  const next=intervals.at(-1).slice();
+  if(a===undefined)next.splice(split,2,4,5);
+  else [next[a],next[b]]=[next[b],next[a]];
+  intervals.push(next);
+ }
+ return {events,intervals,products,at,split};
+}
+
+// Smooth filled paths. Offset each side along the unit normal, then fit
+// short cubic Hermite spans. This also handles changes in width and twists.
+const line=(x,y,u,v)=>t=>[mix(x,u,t),mix(y,v,t)];
+const reverse=curve=>t=>curve(1-t);
+const offset=(p,v,d)=>[p[0]+v[0]*d,p[1]+v[1]*d];
+function tangent(curve,t){
+ const [x,y]=curve(t-.00001),[u,v]=curve(t+.00001),h=hypot(u-x,v-y);
+ return [(u-x)/h,(v-y)/h];
+}
+function spline(edge,n,track=()=>{}){
+ let path='',p=edge(0);
+ const control=(t,k)=>{
+  const a=edge(t-.0001),b=edge(t+.0001);
+  return offset(edge(t),[b[0]-a[0],b[1]-a[1]],k/(.0006*n));
+ };
+ for(let i=1;i<=n;i++){
+  const q=edge(i/n),a=control((i-1)/n,1),b=control(i/n,-1);
+  [q,a,b].forEach(track);
+  path+='C'+point(a)+' '+point(b)+' '+point(q);
+ }
+ return path;
+}
+function ribbon(curve,w0,w1,opts={},track=()=>{}){
+ const {steps=6,cap=0,extra=0}=opts;
+ const edge=side=>t=>{
+  const v=tangent(curve,t),normal=[-v[1],v[0]];
+  const p=offset(curve(t),normal,side*(mix(w0,w1,t*t*(3-2*t))/2+extra));
+  // A small overlap at joins avoids antialiased seams in SVG renderers.
+  return offset(p,v,.36*(t*2-1)*(cap?1-t:1));
+ };
+ const a=edge(1),b=edge(-1);
+ let s='M'+point(a(0));
+ track(a(0));
+ const side=(f,n)=>n===1? (track(f(1)),'L'+point(f(1))):spline(f,n,track);
+ s+=side(a,steps);
+ if(cap){
+  // Split terminal: the edge facing the sister extends to the tip.
+  const v=tangent(curve,1),a1=a(1),b1=b(1),k=.552285;
+  const inner=cap===1?a1:b1,outer=cap===1?b1:a1;
+  const tip=offset(inner,v,w1),c1=offset(outer,v,k*w1);
+  const c2=offset(tip,[outer[0]-inner[0],outer[1]-inner[1]],k);
+  [tip,c1,c2].forEach(track);
+  s+=cap===1?'L'+point(tip)+'C'+point(c2)+' '+point(c1)+' '+point(outer):
+             'C'+point(c1)+' '+point(c2)+' '+point(tip);
+ }else s+='L'+point(b(1));
+ track(b(1));
+ return s+side(reverse(b),steps)+'Z';
+}
+function diagram(s,stage,record){
+ const {colors,widths,lengths,gap,space}=s;
+ const {events:e,intervals:T,products,at,split}=topology(s);
+ const N=e.length;
+ const broken=i=>at>=0 && (i===split||i===split+1);
+ const W=Math.max(...widths),D=(W+gap)/2,L=Math.min(...lengths);
+ // Keep homologous loci aligned. Unequal extra lengths flank the common map.
+ const extra=i=>(lengths[i]-L)/2;
+ const defs=[],paths=[],notes=[];
+ let xmin=Infinity,ymin=Infinity,xmax=-Infinity,ymax=-Infinity,expanded=false;
+ function track([x,y]){
+  xmin=Math.min(xmin,x); xmax=Math.max(xmax,x);
+  ymin=Math.min(ymin,y); ymax=Math.max(ymax,y);
+ }
+ const id=()=>stage+'-'+defs.length;
+ // Each gap is a transparent vector cutout, local to the path below it.
+ function knockout(hole){
+  const name=id();
+  defs.push(`<clipPath id="${name}" clipPathUnits="userSpaceOnUse"><path clip-rule="evenodd" fill-rule="evenodd" d="@bounds${hole}"/></clipPath>`);
+  return name;
+ }
+ function cut(curve,i,j=i,steps=8,extra=Math.min(gap*.85,W*.15)){
+  return s.gaps?knockout(ribbon(curve,widths[i],widths[j],{steps,extra})):'';
+ }
+ function pairCuts(outer,u,inner,v,steps){
+  if(!s.gaps)return [];
+  // Offset each sister along its own normal. Hide the space between the
+  // centerlines too, so a narrow sister or wide gap can't expose the arm.
+  // Separate clips form a union even where the two ribbons cross.
+  const between='M'+point(outer(0))+spline(outer,steps)+
+                'L'+point(inner(1))+spline(reverse(inner),steps)+'Z';
+  return [cut(outer,u,u,steps,gap*.85),cut(inner,v,v,steps,gap*.85),knockout(between)];
+ }
+ function draw(interval,i,curve,opts={}){
+  const j=opts.to??i,product=T[interval][i];
+  if(i!==j && T[interval+1][j]!==product)throw Error('Disconnected exchange');
+  let fill=colors[i];
+  if(colors[i]!==colors[j]){
+   const mid=curve(.5),v=tangent(curve,.5),span=W*.68;
+   const [x,y]=offset(mid,v,-span),[u,z]=offset(mid,v,span),name=id();
+   defs.push(`<linearGradient id="${name}" gradientUnits="userSpaceOnUse" x1="${num(x)}" y1="${num(y)}" x2="${num(u)}" y2="${num(z)}"><stop offset="${s.blend?0:.5}" stop-color="${fill}"/><stop offset="${s.blend?1:.5}" stop-color="${colors[j]}"/></linearGradient>`);
+   fill='url(#'+name+')';
+  }
+  const tip=opts.cap?(opts.tip??(interval||opts.right?'right':'left')):null;
+  if(record)record({product,from:i,to:j,start:curve(0),end:curve(1),tip});
+  const d=ribbon(curve,widths[i],widths[j],opts,track);
+  let svg=`<path data-product="${products[product]}" data-lane="${lanes[i]}" data-interval="${interval}"${i!==j?' data-to="'+lanes[j]+'"':''}${tip?' data-end="'+tip+'"':''} fill="${fill}" d="${d}"/>`;
+  for(const clip of opts.clips||[])if(clip)svg='<g clip-path="url(#'+clip+')">'+svg+'</g>';
+  paths.push({svg,z:opts.z||0});
+ }
+ function straight(interval,i,x,y,u,v,opts={}){
+  if(hypot(x-u,y-v)>.0001)draw(interval,i,line(x,y,u,v),{steps:1,...opts});
+ }
+ const font=clamp(W*.77,11,17);
+ function text(x,y,str,size=font,fill='#52627a',weight=500){
+  const half=size*str.length*.33;
+  track([x-half,y-size]);track([x+half,y+size*.35]);
+  notes.push(`<text x="${num(x)}" y="${num(y)}" text-anchor="middle" font-family="Arial, sans-serif" font-size="${num(size)}" font-weight="${weight}" fill="${fill}">${str}</text>`);
+ }
+ function markers(points){
+  if(!s.markers)return;
+  const base=ymin;
+  points.forEach(([x,y,event],k)=>{
+   const index=event??k;
+   const r=Math.min(3.1,W*.157);
+   const spacing=Math.min(x-(points[k-1]?.[0]??-Infinity),(points[k+1]?.[0]??Infinity)-x);
+   const label=(index===at?'Break ':'')+e[index][0]+'%';
+   const size=Math.min(font,spacing/(.64*label.length+.45));
+   if(y!==null&&stage!=='d')notes.push(`<circle cx="${num(x)}" cy="${num(y)}" r="${num(r)}" fill="#36455d" stroke="#fff" stroke-width="1.2"/>`);
+   text(x,base-font*.95,label,size,index===at?'#923f98':'#53627b',550);
+   notes.push(`<path d="M${num(x)} ${num(base-font*.66)}v${num(font*.46)}" stroke="#98a6bc" stroke-width="1.35"/>`);
+  });
+ }
+ function minSize(x,m){
+  if(x<m-.001)expanded=true;
+  return Math.max(m,x);
+ }
+ function paired(pachy){
+  const h=pachy?space:Math.max(space*1.8,W*3.6);
+  const ys=[-h/2-W*1.5-gap,-h/2-W/2,h/2+W/2,h/2+W*1.5+gap];
+  const crosses=[];
+  let prev=0,prevHalf=0,x=0;
+  for(const [p,a,b] of e){
+   const half=a===undefined?W*1.6:Math.max(W*1.68,Math.sqrt(1.48*(ys[b]-ys[a])*W));
+   x+=minSize((p-prev)*L/100,half+(prevHalf?prevHalf:W)+W*.19);
+   crosses.push({x,half,a,b});
+   prev=p;prevHalf=half;
+  }
+  const end=x+minSize((100-prev)*L/100,prevHalf+W*1.19);
+  for(let i=0;i<4;i++){
+   const y=ys[i],start=-extra(i),stop=end+extra(i);
+   let left=start+widths[i];
+   for(let k=0;k<=N;k++){
+    const right=k===N?stop-widths[i]:crosses[k].x-crosses[k].half;
+    const side=i%2?-1:1;
+    if(!N){
+     straight(0,i,end/2,y,left,y,{cap:-side});
+     straight(0,i,end/2,y,right,y,{cap:side,right:true});
+    }else if(k===0)straight(0,i,right,y,left,y,{cap:-side});
+    else straight(k,i,left,y,right,y,{cap:k===N?side:0});
+    if(k<N)left=crosses[k].x+crosses[k].half;
+   }
+   if(s.labels){
+    const size=Math.min(W*.8,font);
+    text(start-1.56*size,y+size*.34,lanes[i],size,'#56647b',600);
+   }
+  }
+  crosses.forEach(({x,half,a,b},k)=>{
+   if(k===at){
+    for(let i=0;i<4;i++){
+     const y=ys[i],side=i%2?-1:1,span=W*.42+widths[i];
+     if(broken(i)){
+      straight(k,i,x-half,y,x-span,y,{cap:side,tip:'break-left'});
+      straight(k+1,i,x+half,y,x+span,y,{cap:-side,tip:'break-right'});
+     }else straight(k,i,x-half,y,x+half,y);
+    }
+    return;
+   }
+   const exchange=(i,j)=>t=>[x+half*(2*t-1),mix(ys[i],ys[j],t*t*(3-2*t))];
+   const up=exchange(b,a),down=exchange(a,b);
+   const clips=[cut(up,b,a,16),cut(down,a,b,16)];
+   for(let i=0;i<4;i++)if(i!==a&&i!==b)
+    straight(k,i,x-half,ys[i],x+half,ys[i],{clips:i>a&&i<b?clips:[]});
+   draw(k,a,down,{to:b,steps:16,clips:[clips[0]],z:1});
+   draw(k,b,up,{to:a,steps:16,z:2});
+  });
+  markers(crosses.map(o=>[o.x,null]));
+ }
+ // Each group of chiasmata on one side is a rod or a ring chain. At
+ // its open end, keep the intact pair horizontal for the shared bridge.
+ const dots=[],ports=[];
+ const open=at>0&&at<N-1;
+ const bridgeSpan=open?minSize((e[at+1][0]-e[at-1][0])*L/100,2*D+W*7):0;
+ function arm(k,right,i){
+  const edge=right?k+1:k;
+  const cutHere=broken(i)&&edge===(right?at:at+1);
+  const end=cutHere?s.breakpoint:(right?100:0);
+  return {length:Math.abs(e[k][0]-end)*L/100+(cutHere?0:extra(i)),
+   tip:cutHere?(right?'break-left':'break-right'):(right?'right':'left')};
+ }
+ function rod(k,join){
+  const [pos,a,b]=e[k],aa=1-a,bb=5-b;
+  const r=W*.95,c=D+r,flip=join?join<0:pos>50;
+  const x=join<0?bridgeSpan:0;
+  // Mirror the rod to put the intact homolog on the connecting side.
+  const mirror=join?join*(split===0?1:-1):1;
+  for(const [side,sy,i,j] of [[-1,-1,aa,aa],[1,-1,a,b],[-1,1,b,a],[1,1,bb,bb]]){
+   const sx=side*mirror;
+   const v=arm(k,flip,i),h=arm(k,!flip,j);
+   const vLen=minSize(v.length,c+W*1.12);
+   straight(k+Number(flip),i,x+sx*D,sy*c,x+sx*D,sy*(vLen-widths[i]),{cap:sx*sy,tip:v.tip});
+   if(join===sx){
+    if(sy<0)ports.push({x:x+sx*c,top:j});
+   }else{
+    const hLen=minSize(h.length,c+W*1.12);
+    straight(k+Number(!flip),j,x+sx*c,sy*D,x+sx*(hLen-widths[j]),sy*D,{cap:-sx*sy,tip:h.tip});
+   }
+   const bend=t=>[x+sx*(c-r*cos(t*PI/2)),sy*(c-r*sin(t*PI/2))];
+   draw(k,flip?j:i,flip?reverse(bend):bend,{to:flip?i:j});
+  }
+  if(join)dots.push([x,0,k]);
+  else if(s.markers){
+   notes.push(`<circle cx="0" cy="0" r="${num(.15*W)}" fill="#36455d"/>`);
+   text(c+font*1.95,-c,pos+'%');
+  }
+ }
+ function rings(first,last,join){
+  const r=.88*W,c=D+r,turn=D+1.04*W;
+  const clearance=D+W*.74;
+  const minR=c+hypot(c,turn+clearance+W*.16);
+  const rings=[];
+  let center=0;
+  for(let k=first+1;k<=last;k++){
+   const nominal=(e[k][0]-e[k-1][0])*L/(100*PI);
+   // Compress the range below the physical clearance limit continuously.
+   // Even in a tight chain, longer intervals still make larger loops.
+   const R=minSize(nominal,minR+nominal*(last===first+1 ? .17 : .52));
+   let beta;
+   if(k>first+1){
+    const prev=rings.at(-1).R,small=Math.min(R,prev);
+    const span=prev+R-2*D;
+    // Leave room for the outside fillet on the smaller of the two rings.
+    const cosine=Math.min(span/(prev+R+2*c),Math.sqrt((small-D)/(small+D+r))*.997);
+    beta=Math.acos(cosine);
+    center+=span/cosine;
+   }
+   rings.push({R,x:center,beta,left:{},right:{},underpasses:[]});
+  }
+  if(join){
+   const shift=join>0?-(center+rings.at(-1).R):bridgeSpan+rings[0].R;
+   for(const ring of rings)ring.x+=shift;
+  }
+  // A port records which sister is outside on each half of the ring.
+  // At a bridge the intact homolog faces outward. For an isolated
+  // fragment put the shortened arm on the outside so its tip is visible.
+  const outwardA=at<0||(join?split===2:split===0);
+  function terminal(right){
+   const ring=right?rings.at(-1):rings[0],{R,x}=ring;
+   const port=right?ring.right:ring.left,k=right?last:first,interval=right?last+1:first;
+   const sx=right?1:-1,[,a,b]=e[k],aa=1-a,bb=5-b;
+   const ao=Math.asin(c/(R+c)),ai=Math.asin(c/(R-c));
+   const fo=(R+c)*cos(ao),fi=(R-c)*cos(ai);
+   Object.assign(port,{outer:outwardA?[aa,b]:[a,bb],ao,ai});
+   dots.push([x+sx*R,0,k]);
+   for(const [sy,i,j] of [[-1,aa,aa],[1,a,b],[-1,b,a],[1,bb,bb]]){
+    const out=(i<2)===outwardA;
+    const f=out?fo:fi,h=PI/2+(out?-ao:ai);
+    const bend=t=>[x+sx*(f+(out?-1:1)*r*sin(t*h)),sy*(c-r*cos(t*h))];
+    draw(k,right?j:i,right?reverse(bend):bend,{to:right?i:j,steps:8,z:2});
+    if(out){
+     if(sx===join){
+      if(sy<0)ports.push({x:x+sx*fo,top:i});
+     }else{
+      const {length,tip}=arm(k,right,i);
+      const end=minSize(length,fo-R+W*1.16);
+      straight(interval,i,x+sx*fo,sy*D,x+sx*(R+end-widths[i]),sy*D,{cap:-sx*sy,tip});
+     }
+    }
+   }
+   // Both sisters follow concentric turns. Long ends pass under the
+   // lower pair together, including the space between those two lanes.
+   const origin=x+sx*fi;
+   const inward=outwardA?[b,bb]:[aa,a];
+   const lengthsIn=inward.map(i=>minSize(arm(k,right,i).length-(R-fi),W*1.16));
+   const room=fi-clearance,need=Math.max(...lengthsIn);
+   const bend=need>Math.max(room,turn*PI/2+W);
+   const run=bend?Math.max(.08*W,Math.min(room-turn,Math.min(...lengthsIn)-turn*PI/2-W*1.15)):0;
+   const tx=origin-sx*run;
+   const mid=Math.abs(tx-sx*turn-x);
+   const near=Math.sqrt(Math.max(0,(R-D-W/2)**2-(mid+D+W/2)**2));
+   const far=Math.sqrt(Math.max(0,(R+D+W/2)**2-Math.max(0,mid-D-W/2)**2));
+   for(const [n,i] of inward.entries()){
+    const sy=n?1:-1,y=sy*D;
+    const base={z:-2,cap:sx*sy,tip:arm(k,right,i).tip};
+    if(!bend){
+     const total=Math.min(lengthsIn[n],fi-W*.14);
+     straight(interval,i,origin,y,origin-sx*(total-widths[i]),y,base);
+     continue;
+    }
+    const radius=turn-sy*D,vx=tx-sx*radius;
+    straight(interval,i,origin,y,tx,y,{z:-2});
+    draw(interval,i,t=>[tx-sx*radius*sin(t*PI/2),turn-radius*cos(t*PI/2)],{z:-2});
+    let end=turn+minSize(lengthsIn[n]-run-turn*PI/2,W*1.06);
+    if(end>near-gap)end=minSize(end,far+W*1.32);
+    // The far junction determines whether the lower sisters twist.
+    // Wait until both ports are known before clipping the vertical arm.
+    ring.underpasses.push(clips=>straight(interval,i,vx,turn,vx,end-widths[i],{...base,clips}));
+   }
+  }
+  terminal(false);
+  for(let k=first+1;k<last;k++){
+   const left=rings[k-first-1],right=rings[k-first],[,a,b]=e[k],aa=1-a,bb=5-b;
+   // The common internal tangents give a real X, even for unequal rings.
+   const beta=right.beta;
+   const ends=[];
+   for(const [ring,sx,port] of [[left,1,left.right],[right,-1,right.left]]){
+    const {R,x}=ring;
+    Object.assign(port,{outer:[aa,bb],ao:beta,ai:beta});
+    ends.push([x+sx*(R-D)*cos(beta),(R-D)*sin(beta)]);
+   }
+   const [[x1,y1],[x2,y2]]=ends;
+   const xc=x1+y1*Math.tan(beta),h=(2*D+r)/sin(beta);
+   // Parallel offsets of the X arms meet a common tangent circular fillet.
+   for(const [sy,i] of [[-1,aa],[1,bb]]){
+    for(const [u,v,dir] of [[x1,y1,1],[x2,y2,-1]]){
+     straight(k,i,u+dir*2*D*cos(beta),sy*(v+2*D*sin(beta)),
+       xc-dir*r*cos(beta),sy*(h-r*sin(beta)));
+    }
+    draw(k,i,t=>[xc-r*cos(mix(beta,PI-beta,t)),sy*(h-r*sin(mix(beta,PI-beta,t)))]);
+   }
+   const up=line(x1,y1,x2,-y2),down=line(x1,-y1,x2,y2);
+   // Endpoints can be asymmetric. Put the color boundary at y=0.
+   const t0=y1/(y1+y2),half=Math.min(t0,1-t0)*.98;
+   function bridge(curve,i,j,z,clips){
+    const from=curve(t0-half),to=curve(t0+half);
+    straight(k,i,...curve(0),...from,{z,clips});
+    draw(k,i,line(...from,...to),{to:j,z,clips,steps:3});
+    straight(k+1,j,...to,...curve(1),{z,clips});
+   }
+   bridge(down,a,b,2,[cut(up,b,a,3)]);
+   bridge(up,b,a,3,[]);
+   dots.push([up(t0)[0],null,k]);
+  }
+  terminal(true);
+  rings.forEach(({x,R,left,right,underpasses},k)=>{
+   for(let h=0;h<2;h++){
+    const sy=h?1:-1,u=left.outer[h],v=h?5-u:1-u;
+    const twist=u!==right.outer[h];
+    function strand(sign){
+     return t=>{
+      // Rotate sister order only where the next junction requires it.
+      // A twist preserves parental color and product, unlike an exchange.
+      const f=clamp((t-.5)*Math.min(5.5,R/W*.54)+.5,0,1);
+      const side=sign*(twist?cos(PI*f):1);
+      const angle=port=>mix(port.ai,port.ao,(1+side)/2);
+      const theta=mix(angle(left),PI-angle(right),t);
+      return [x-(R+side*D)*cos(theta),sy*(R+side*D)*sin(theta)];
+     };
+    }
+    const outer=strand(1),inner=strand(-1),steps=twist?40:12;
+    if(h===1&&underpasses.length){
+     const clips=pairCuts(outer,u,inner,v,steps);
+     for(const paint of underpasses)paint(clips);
+    }
+    draw(first+k+1,v,inner,{steps,clips:twist?[cut(outer,u,u,steps)]:[]});
+    draw(first+k+1,u,outer,{steps,z:1});
+   }
+  });
+ }
+ function group(first,last,join=0){
+  if(first===last)rod(first,join);
+  else rings(first,last,join);
+ }
+ function connect(){
+  const [left,right]=ports;
+  const i=left.top,j=i<2?1-i:5-i;
+  if(i===right.top){
+   straight(at,i,left.x,-D,right.x,-D);
+   straight(at,j,left.x,D,right.x,D);
+  }else{
+   // A change in sister order is a twist, not another chiasma.
+   const swap=sign=>t=>{
+    const f=clamp((t-.5)*Math.max(1,(right.x-left.x)/(W*5))+.5,0,1);
+    return [mix(left.x,right.x,t),sign*D*cos(PI*f)];
+   };
+   const steps=Math.max(16,Math.ceil((right.x-left.x)/W)*2);
+   draw(at,j,swap(1),{steps,clips:[cut(swap(-1),i,i,steps)]});
+   draw(at,i,swap(-1),{steps,z:1});
+  }
+ }
+ // A free fragment is a single pair of sisters with no exchange.
+ function univalent(start,end,interval,x,y){
+  const left=start===0,right=end===100;
+  const pair=left&&right?2-split:split;
+  const half=minSize(L*(end-start)/100,2.35*W)/2;
+  for(const i of [pair,pair+1]){
+   const sy=i%2?1:-1,v=y+sy*D;
+   straight(interval,i,x,v,x-half-(left?extra(i):0)+widths[i],v,{cap:sy,tip:left?'left':'break-right'});
+   straight(interval,i,x,v,x+half+(right?extra(i):0)-widths[i],v,{cap:-sy,tip:right?'right':'break-left'});
+  }
+ }
+ if(stage==='p'||!N)paired(stage==='p');
+ else if(at<0)group(0,N-1);
+ else if(N===1){
+  const distance=2*D+W*2.6;
+  univalent(0,100,0,0,-distance);
+  univalent(0,s.breakpoint,0,0,0);
+  univalent(s.breakpoint,100,1,0,distance);
+ }else if(open){
+  group(0,at-1,1);
+  group(at+1,N-1,-1);
+  connect();
+ }else{
+  group(at===0?1:0,at===0?N-1:N-2);
+  const x=(xmin+xmax)/2,y=ymax+D+W*2;
+  if(at===0)univalent(0,s.breakpoint,0,x,y);
+  else univalent(s.breakpoint,100,N,x,y);
+ }
+ if(dots.length)markers(dots);
+ const pad=clamp(W*.8,8,22);
+ const box=[xmin-pad,ymin-pad,xmax-xmin+2*pad,ymax-ymin+2*pad];
+ const bounds='M'+point(box.slice(0,2))+'h'+num(box[2])+'v'+num(box[3])+'h'+num(-box[2])+'Z';
+ return {box,expanded,defs:defs.join('\n').replaceAll('@bounds',bounds),content:paths.sort((a,b)=>a.z-b.z).map(p=>p.svg).join('\n')+
+    (notes.length?'\n<g pointer-events="none">'+notes.join('')+'</g>':'')};
+}
+
+const stages={p:'Pachytene',d:'Diakinesis'};
+const names=Object.keys(stages);
+let diagrams={},trace=-1,layout='stack';
+const views={p:{z:1,x:0,y:0},d:{z:1,x:0,y:0}};
+const before=[],after=[];
+let toastTimer;
+function toast(msg){
+ $('toast').textContent=msg;$('toast').hidden=false;
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3200);
+}
+function saveStep(previous=state){
+ before.push(structuredClone(previous));if(before.length>100)before.shift();
+ after.length=0;
+}
+function edit(action){
+ const old=structuredClone(state);
+ action();
+ if(JSON.stringify(old)!==JSON.stringify(state))saveStep(old);
+ refresh();
+}
+function travel(from,to){
+ if(!from.length)return;
+ to.push(state);state=from.pop();refresh();
+}
+function resetView(key){
+ Object.assign(views[key],{z:1,x:0,y:0});transform(key);
+}
+function transform(key){
+ const v=views[key],canvas=$(key),svg=canvas.querySelector('svg');
+ if(!svg)return;
+ const w=canvas.clientWidth,h=canvas.clientHeight,box=diagrams[key].box;
+ const ratio=Math.min(w/box[2],h/box[3])*v.z;
+ const maxX=Math.max(0,(box[2]*ratio-w)/2),maxY=Math.max(0,(box[3]*ratio-h)/2);
+ v.x=clamp(v.x,-maxX,maxX);v.y=clamp(v.y,-maxY,maxY);
+ svg.style.transform=`translate(${v.x}px,${v.y}px) scale(${v.z})`;
+ canvas.classList.toggle('pannable',!!(maxX||maxY));
+ $(key+'Zoom').textContent=Math.round(v.z*100)+'%';
+ $(key+'Plus').disabled=v.z>=6;$(key+'Minus').disabled=v.z<=.5;
+}
+function highlight(idx,products){
+ for(const el of all('.canvas [data-product]')){
+  const dim=idx!==-1&&el.dataset.product!==products[idx];
+  el.classList.toggle('dim',dim);
+  let parent=el.parentElement;
+  while(parent.hasAttribute('clip-path')){
+   parent.style.clipPath=idx!==-1&&!dim?'none':'';
+   parent=parent.parentElement;
+  }
+ }
+}
+function selectTrace(idx){
+ const {products,intervals,events,at}=topology(state);
+ if(idx>=products.length)idx=-1;
+ trace=idx;
+ for(const b of all('[data-trace]'))b.setAttribute('aria-pressed',+b.dataset.trace===idx);
+ const route=$('route');
+ route.hidden=idx===-1;
+ if(idx!==-1){
+  const steps=intervals.map(t=>t.indexOf(idx));
+  let output='<strong>'+products[idx]+'</strong>';
+  if(idx>=4)output+=' from break at '+state.breakpoint+'%';
+  for(let k=1;k<steps.length;k++){
+   if(steps[k]===steps[k-1])continue;
+   if(k-1===at){
+    if(steps[k]===-1)output+=' &nbsp;→&nbsp; Break '+state.breakpoint+'%';
+    continue;
+   }
+   output+=' &nbsp;→&nbsp; '+events[k-1][0]+'% &nbsp;<strong>'+lanes[steps[k]]+'</strong>';
+  }
+  route.innerHTML=output.includes('→')?output:output+' &nbsp;·&nbsp; No exchanges';
+ }
+ highlight(idx,products);
+}
+function render(){
+ const n=state.events.length;
+ $('pBadge').textContent=n+' crossover'+(n===1?'':'s');
+ $('dBadge').textContent=['Univalents','Rod bivalent','Ring bivalent'][n]|| (n-1)+'-ring chain';
+ if(state.fission){
+  const {at}=topology(state);
+  $('dBadge').textContent=!n?'3 univalents':at===0||at===n?'Bivalent + univalent':
+    n===2?'Open trivalent':'Trivalent · '+(n-2)+' ring'+(n===3?'':'s');
+ }
+ for(const key of names){
+  const d=diagrams[key]=diagram(state,key);
+  const [x,y,w,h]=d.box;
+  const margin=key==='p' ? .072 : .018;
+  $(key).innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${point([x-margin*w,y,w+2*margin*w,h])}" role="img" aria-label="${stages[key]}, ${$(key+'Badge').textContent}"><defs>${d.defs}</defs>${d.content}</svg>`;
+  transform(key);
+ }
+ selectTrace(trace);
+}
+function exportSVG(which){
+ const both=which==='both',keys=both?names:[which],side=both&&layout==='side';
+ const title=state.titles?30:0,gutter=24;
+ const boxes=keys.map(k=>diagrams[k].box);
+ const sum=(a,b)=>a+b,ws=boxes.map(b=>b[2]),hs=boxes.map(b=>b[3]+title);
+ const width=side?ws.reduce(sum)+gutter:Math.max(...ws);
+ const height=side?Math.max(...hs):hs.reduce(sum)+(both?gutter:0);
+ let x=0,y=0;
+ const groups=keys.map((key,i)=>{
+  const [left,top,w,h]=boxes[i];
+  const dx=side?x:(width-w)/2,dy=side?(height-h-title)/2:y;
+  const label=title?`<text x="${num(dx+w/2)}" y="${num(dy+20)}" font-family="Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#223048">${stages[key]}</text>`:'';
+  x+=w+gutter;y+=h+title+gutter;
+  return label+`<g id="${stages[key].toLowerCase()}" transform="translate(${num(dx-left)} ${num(dy+title-top)})">\n${diagrams[key].content}\n</g>`;
+ });
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="${num(width)}" height="${num(height)}" viewBox="0 0 ${num(width)} ${num(height)}">
+<title>${keys.map(k=>stages[k]).join(' and ')}</title>
+<desc>${state.events.map(([p,a,b])=>p+'% '+lanes[a]+' ↔ '+lanes[b]).join(', ')||'No crossovers'}${state.fission?'. Homolog '+state.fission+' fission at '+state.breakpoint+'%':''}</desc>
+<metadata>${JSON.stringify(state)}</metadata>
+<defs>${keys.map(k=>diagrams[k].defs).join('\n')}</defs>
+${state.paper?'<rect width="100%" height="100%" fill="#fff"/>':''}
+${groups.join('\n')}
+</svg>`;
+}
+async function copySVG(which){
+ const svg=exportSVG(which);
+ try{await navigator.clipboard.writeText(svg);toast((which==='p'?'Pachytene':which==='d'?'Diakinesis':'Combined')+' SVG copied');return}
+  catch{
+   const ta=document.createElement('textarea');
+   ta.value=svg;document.body.append(ta);ta.select();
+   const ok=document.execCommand('copy');ta.remove();
+   if(ok){toast('SVG copied');return}
+   toast('Clipboard unavailable.');
+  }
+}
+function save(which){
+ const svg=exportSVG(which);
+ const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download=(stages[which]?.toLowerCase()||'meiotic-crossovers')+'.svg';
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function saveSession(){
+ const session={format:'crossover-studio-session',version:1,state,layout};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(session,null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download='crossover-session.json';
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+ toast('Session saved as JSON');
+}
+async function loadSession(ev){
+ const file=ev.target.files?.[0];ev.target.value='';
+ if(!file)return;
+ try{
+  const session=JSON.parse(await file.text()),s=session.state;
+  if(session.format!=='crossover-studio-session'||session.version!==1||!s||
+   !Array.isArray(s.events)||!Array.isArray(s.colors)||s.colors.length!==4||
+   !Array.isArray(s.widths)||s.widths.length!==4||!Array.isArray(s.lengths)||s.lengths.length!==4||
+   !s.events.every(e=>Array.isArray(e)&&e.length===3&&Number.isFinite(e[0])&&e[0]>.0&&e[0]<100&&
+    Number.isInteger(e[1])&&e[1]>=0&&e[1]<=1&&Number.isInteger(e[2])&&e[2]>=2&&e[2]<=3)||
+   !['','A','B'].includes(s.fission)||!Number.isFinite(s.breakpoint)||s.breakpoint<=0||s.breakpoint>=100||
+   s.events.some(([p],i)=>i>0&&p<=s.events[i-1][0])||
+   (s.fission&&s.events.some(([p])=>p===s.breakpoint))||
+   !s.colors.every(c=>/^#[\da-f]{6}$/i.test(c))||
+   !s.widths.every(n=>Number.isFinite(n)&&n>=6&&n<=36)||
+   !s.lengths.every(n=>Number.isFinite(n)&&n>=200&&n<=2400)||
+   ![s.gap,s.space].every(Number.isFinite)||s.gap<1||s.gap>12||s.space<8||s.space>100||
+   !['linkWidths','linkLengths','blend','gaps','labels','markers','titles','paper'].every(k=>typeof s[k]==='boolean')){
+   throw Error('This file is not a supported Crossover Studio session.');
+  }
+  const next={...initial,...s};
+  edit(()=>state=next);
+  setLayout(session.layout==='side'?'side':'stack');
+  before.length=0;after.length=0;refresh();
+  toast('Session loaded');
+ }catch(err){toast(err.message||'Could not load this session JSON.')}
+}
+function boards(){
+ for(const key of names){
+  const title=stages[key];
+  const tool=(suffix,iconName,hint)=>`<button id="${key+suffix}" title="${hint}" aria-label="${hint} · ${title}" class="ib" data-icon="${iconName}"></button>`;
+  $('boards').insertAdjacentHTML('beforeend',`<article><div class="cardhead"><div class="row"><h2>${title}</h2><span class="badge" id="${key}Badge"></span></div>
+   <div class="tools">${tool('Minus','minus','Zoom out')}<button class="zoom" id="${key}Zoom" title="Fit to view"></button>${tool('Plus','plus','Zoom in')}${tool('Fit','fit','Fit to view')}<i class="sep"></i>
+   <button class="ib" title="Copy ${title} SVG" aria-label="Copy ${title} SVG" data-copy-svg="${key}" data-icon="copy"></button><button class="ib" title="Download ${title} SVG" aria-label="Download ${title} SVG" data-save="${key}" data-icon="download"></button></div></div>
+   <div class="canvas" id="${key}"></div></article>`);
+  const canvas=$(key),v=views[key];
+  for(const [suffix,step] of [['Plus',.25],['Minus',-.25]]){
+   $(key+suffix).onclick=()=>{v.z=clamp(v.z+step,.5,6);transform(key)};
+  }
+  $(key+'Fit').onclick=$(key+'Zoom').onclick=()=>resetView(key);
+  new ResizeObserver(()=>transform(key)).observe(canvas);
+  let pan;
+  canvas.onpointerdown=ev=>{
+   if(ev.button!==0)return;
+   pan={ox:v.x,oy:v.y,x:ev.clientX,y:ev.clientY,target:ev.target.dataset.product};
+   canvas.setPointerCapture(ev.pointerId);
+  };
+  canvas.onpointermove=ev=>{
+   if(!pan)return;
+   const dx=ev.clientX-pan.x,dy=ev.clientY-pan.y;
+   if(Math.abs(dx)+Math.abs(dy)>4){
+    pan.moved=true;
+    canvas.classList.add('panning');v.x=pan.ox+dx;v.y=pan.oy+dy;transform(key);
+   }
+  };
+  canvas.onpointerup=()=>{
+   if(pan&&!pan.moved){
+    const idx=topology(state).products.indexOf(pan.target);
+    selectTrace(idx===trace?-1:idx);
+   }
+   pan=null;canvas.classList.remove('panning');
+  };
+  canvas.onpointercancel=()=>{pan=null;canvas.classList.remove('panning')};
+ }
+}
+function showRuler(){
+ $('ruler').querySelector('svg').innerHTML='<path d="M0 11H300" stroke="#bac6d8" stroke-width="2"/>'+
+ Array.from({length:21},(_,k)=>`<path d="M${15*k} ${k%5?8:5}V${k%5?14:17}" stroke="#acb9cd" stroke-width="1.25"/>`).join('');
+ $('ruler').querySelector('svg').setAttribute('viewBox','0 0 300 22');
+}
+const roundPos=n=>Math.round(n*10)/10;
+const conflict='Choose different positions for the breakpoint and crossover.';
+const atBreak=pos=>state.fission&&pos===state.breakpoint;
+const occupied=pos=>state.events.some(([p])=>pos===p);
+function showBreak(){
+ const enabled=!!state.fission;
+ $('breakRow').hidden=$('breakMark').hidden=!enabled;
+ for(const b of all('[data-fission]'))b.setAttribute('aria-pressed',state.fission===b.dataset.fission);
+ $('breakMark').style.left=state.breakpoint+'%';
+ $('breakRange').value=$('breakNum').value=state.breakpoint;
+ $('breakRange').style.setProperty('--value',state.breakpoint+'%');
+}
+function fissionControls(){
+ for(const b of all('[data-fission]'))b.onclick=()=>edit(()=>{
+  state.fission=b.dataset.fission;
+  if(state.fission&&occupied(state.breakpoint)){
+   const mid=largestGap(state.events.map(([p])=>p));
+   if(mid===undefined){state.fission='';toast('No free breakpoint available.');return}
+   state.breakpoint=mid;
+   toast('Breakpoint placed at '+mid+'% to avoid a crossover.');
+  }
+ });
+ numeric($('breakNum'),pos=>{
+  if(occupied(pos)){toast(conflict);return}
+  state.breakpoint=pos;
+ });
+ live($('breakRange'),value=>{
+  let p=+value;
+  const step=p>state.breakpoint ? .1 : -.1;
+  while(occupied(p))p=roundPos(p+step);
+  if(p>0&&p<100)state.breakpoint=p;
+  showBreak();
+ });
+}
+function eventsUI(){
+ const e=state.events;
+ $('count').textContent=e.length;
+ $('preset').value=Object.keys(presets).find(k=>JSON.stringify(presets[k])===JSON.stringify(e))||'custom';
+ $('presetIcon').innerHTML=`<svg viewBox="0 0 26 18" fill="none" stroke-width="2.3" stroke-linecap="round">
+ <path d="M2 5H24M2 13H24" stroke="#8b98ac"/>${e.slice(0,8).map(([p])=>`<path d="M${p*.22} 5l4 8m0-8-4 8" stroke="#3667dc"/>`).join('')}</svg>`;
+ $('handles').replaceChildren();
+ if($('events').children.length!==e.length||$('empty'))$('events').replaceChildren();
+ if(!e.length)$('events').innerHTML='<div id="empty">No crossovers</div>';
+ e.forEach(([p,a,b],k)=>{
+  const row=$('events').children[k]||document.createElement('div');row.className='event';
+  const pair=(start,val)=>`<div class="select"><select class="pair${lanes[start][0]}" aria-label="Crossover ${k+1}, homolog ${lanes[start][0]}">${[start,start+1].map(i=>`<option value="${i}" ${val===i?'selected':''}>${lanes[i]}</option>`).join('')}</select>${icon('down')}</div>`;
+  if(!row.isConnected)row.innerHTML=`<span class="ordinal">${k+1}</span><div class="unit"><input aria-label="Crossover ${k+1} position (%)" type="number" min="0.1" max="99.9" step="0.1" value="${p}"><span>%</span></div><i></i>${pair(0,a)}${icon('swap')}${pair(2,b)}
+  <button class="ib" title="Delete crossover ${k+1}" aria-label="Delete crossover ${k+1}">${icon('trash')}</button>`;
+  if(!row.isConnected)$('events').append(row);
+  const input=row.querySelector('input');
+  const handle=document.createElement('button');handle.className='handle';handle.setAttribute('role','slider');
+  const lo=k?roundPos(e[k-1][0]+.1):.1,hi=k<e.length-1?roundPos(e[k+1][0]-.1):99.9;
+  handle.setAttribute('aria-label','Move crossover '+(k+1));
+  handle.setAttribute('aria-valuemin',lo);handle.setAttribute('aria-valuemax',hi);
+  function move(pos){
+   handle.style.left=pos+'%';input.value=pos;handle.title='Crossover '+(k+1)+' · '+pos+'%';
+   handle.setAttribute('aria-valuenow',pos);
+  }
+  move(p);$('handles').append(handle);
+  function setPos(pos){
+   if(!Number.isFinite(pos)||pos<.1||pos>99.9||Math.abs(pos-roundPos(pos))>.00001){
+    toast('Enter 0.1–99.9% in steps of 0.1%.');input.value=p;return;
+   }
+   if(e.some(([q],i)=>k!==i&&pos===q)){toast('Each crossover needs a distinct position.');input.value=p;return}
+   if(atBreak(pos)){toast(conflict);input.value=p;return}
+   if(pos!==p)edit(()=>{e[k][0]=pos;e.sort((a,b)=>a[0]-b[0])});
+  }
+  input.onchange=()=>setPos(input.valueAsNumber);
+  row.querySelectorAll('select').forEach((select,i)=>{
+   select.value=e[k][i+1];
+   select.onchange=()=>edit(()=>e[k][i+1]=+select.value);
+  });
+  row.querySelector('button').onclick=()=>edit(()=>e.splice(k,1));
+  let start;
+  handle.onpointerdown=ev=>{
+   start=structuredClone(state);handle.setPointerCapture(ev.pointerId);
+   handle.classList.add('active');row.classList.add('hot');
+  };
+  handle.onpointermove=ev=>{
+   if(!start)return;
+   const box=$('ruler').getBoundingClientRect();
+   const pos=clamp(roundPos(100*(ev.clientX-box.left)/box.width),lo,hi);
+   if(!atBreak(pos)&&e[k][0]!==pos){move(pos);e[k][0]=pos;render()}
+  };
+  handle.onpointerup=handle.onpointercancel=()=>{
+   if(!start)return;
+   if(e[k][0]!==p)saveStep(start);
+   start=null;refresh();
+  };
+  handle.onkeydown=ev=>{
+   if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(ev.key))return;
+   ev.preventDefault();
+   const sign=['ArrowLeft','ArrowDown'].includes(ev.key)?-1:1;
+   let pos=clamp(roundPos(p+sign*(ev.shiftKey ? .1 : 1)),lo,hi);
+   if(atBreak(pos))pos=clamp(roundPos(pos+sign*.1),lo,hi);
+   setPos(pos);
+   $('handles').children[k]?.focus();
+  };
+ });
+}
+function largestGap(sites){
+ const positions=[0,...sites.sort((a,b)=>a-b),100];
+ let largest=0,pos;
+ for(let k=1;k<positions.length;k++){
+  const gap=positions[k]-positions[k-1];
+  if(gap>largest){largest=gap;pos=roundPos(positions[k-1]+gap/2)}
+ }
+ if(largest>=.19)return pos;
+}
+function addEvent(){
+ const e=state.events,sites=e.map(r=>r[0]);
+ if(state.fission)sites.push(state.breakpoint);
+ const pos=largestGap(sites);
+ if(pos===undefined)return toast('No distinct positions left.');
+ edit(()=>{e.push([pos,1,2]);e.sort((a,b)=>a[0]-b[0])});
+ const row=$('events').children[e.findIndex(r=>r[0]===pos)];
+ row.scrollIntoView({block:'nearest'});row.querySelector('input').select();
+}
+function numeric(input,action){
+ input.onchange=()=>{
+  if(!input.value||!input.validity.valid){
+   toast(`Enter ${input.min}–${input.max} in steps of ${input.step}.`);refresh();return
+  }
+  edit(()=>action(+input.value));
+ };
+}
+function live(input,update){
+ let old;
+ input.oninput=()=>{
+  old??=structuredClone(state);update(input.value);render();
+ };
+ input.onchange=()=>{
+  if(old&&JSON.stringify(old)!==JSON.stringify(state))saveStep(old);
+  old=null;refresh();
+ };
+}
+function traceControls(){
+ const {products}=topology(state);
+ $('trace').innerHTML='<button data-trace="-1">All</button>'+products.map((name,i)=>`<button data-trace="${i}" title="Follow ${name} from ${i<4?'0%':'the breakpoint'}"><i class="dot"></i>${name}</button>`).join('');
+ all('[data-trace]').forEach(btn=>btn.onclick=()=>selectTrace(+btn.dataset.trace));
+}
+function controls(){
+ fissionControls();
+ const col=key=>`<div class="col">${key}<button id="link${key}" aria-label="Link ${key.toLowerCase()}s"></button></div>`;
+ $('strands').innerHTML='<div class="col">Strand</div><div class="col">Color</div>'+col('Width')+col('Length');
+ for(const [i,name] of lanes.entries()){
+  const number=(key,min,max)=>`<input type="number" aria-label="${name} ${key}" id="${key+i}" min="${min}" max="${max}" step="1" title="${key} in SVG units${key==='Length'?'. Extra length extends both ends of the shared map.':''}">`;
+  $('strands').insertAdjacentHTML('beforeend',`${i===2?'<div class="divider"></div>':''}<span class="tag">${name}</span>
+   <label class="swatch"><span></span><input type="color" id="color${i}" aria-label="${name} color"></label>
+   ${number('Width',6,36)}${number('Length',200,2400)}`);
+  live($('color'+i),v=>{state.colors[i]=v;swatches()});
+ }
+ for(const key of ['Width','Length']){
+  const linked='link'+key+'s',arr=key.toLowerCase()+'s';
+  $('link'+key).onclick=()=>edit(()=>{
+   state[linked]=!state[linked];if(state[linked])state[arr].fill(state[arr][0]);
+  });
+  lanes.forEach((_,i)=>numeric($(key+i),v=>{
+   if(state[linked])state[arr].fill(v);else state[arr][i]=v;
+  }));
+ }
+ for(const [key,label,min,max] of [['gap','Sister gap',1,12],['space','Homolog gap',8,100]]){
+  $('spacing').insertAdjacentHTML('beforeend',`<div class="control"><label for="${key}">${label}</label><input id="${key}" type="range" min="${min}" max="${max}" step="1">
+  <input id="${key}Num" aria-label="${label} in SVG units" type="number" min="${min}" max="${max}" step="1"></div>`);
+  numeric($(key+'Num'),v=>state[key]=v);
+  live($(key),v=>{state[key]=+v;spacing(key)});
+ }
+ for(const [name,colors] of Object.entries(palettes)){
+  const b=document.createElement('button');
+  b.innerHTML=[...new Set(colors)].map(c=>`<i class="dot" style="--color:${c}"></i>`).join('')+name;
+  b.onclick=()=>edit(()=>state.colors=colors.slice());$('paletteMenu').append(b);
+ }
+ all('[data-flag]').forEach(input=>input.onchange=()=>edit(()=>state[input.dataset.flag]=input.checked));
+ all('[data-blend]').forEach(btn=>btn.onclick=()=>edit(()=>state.blend=btn.dataset.blend==='true'));
+ all('[data-save]').forEach(btn=>btn.onclick=()=>save(btn.dataset.save));
+ all('[data-copy-svg]').forEach(btn=>btn.onclick=()=>copySVG(btn.dataset.copySvg));
+ all('[data-session=save]').forEach(btn=>btn.onclick=saveSession);
+ all('[data-session=load]').forEach(btn=>btn.onclick=()=>$('sessionFile').click());
+ $('sessionFile').onchange=loadSession;
+ all('[data-layout]').forEach(btn=>btn.onclick=()=>setLayout(btn.dataset.layout));
+ $('undo').onclick=()=>travel(before,after);$('redo').onclick=()=>travel(after,before);
+ $('preset').onchange=()=>edit(()=>{
+  const next=presets[$('preset').value];
+  if(next.some(([p])=>atBreak(p))){toast('Move the breakpoint first. This preset has a crossover at '+state.breakpoint+'%.');return}
+  state.events=structuredClone(next);
+ });
+ $('reset').onclick=()=>{
+  selectTrace(-1);setLayout('stack');names.forEach(resetView);edit(()=>state=structuredClone(initial));
+ };
+ $('add').onclick=addEvent;
+ showRuler();
+}
+function spacing(key){
+ const slider=$(key);
+ slider.value=$(key+'Num').value=state[key];
+ slider.style.setProperty('--value',(slider.value-slider.min)/(slider.max-slider.min)*100+'%');
+}
+function swatches(){
+ const dark=c=>'#'+c.slice(1).match(/../g).map(v=>Math.floor(parseInt(v,16)*.77).toString(16).padStart(2,'0')).join('');
+ $('events').style.setProperty('--pairA',dark(state.colors[0]));
+ $('events').style.setProperty('--pairB',dark(state.colors[3]));
+ state.colors.forEach((c,i)=>{
+  const input=$('color'+i);
+  if(input.value!==c)input.value=c;
+  input.parentElement.title=c;input.previousElementSibling.style.background=c;
+  document.querySelector(`[data-trace="${i}"] i`).style.setProperty('--color',c);
+  if(state.fission===lanes[i][0])document.querySelector(`[data-trace="${4+i%2}"] i`).style.setProperty('--color',c);
+ });
+}
+function refresh(){
+ $('undo').disabled=!before.length;$('redo').disabled=!after.length;
+ eventsUI();showBreak();traceControls();swatches();
+ for(const key of ['Width','Length']){
+  const btn=$('link'+key),linked=state['link'+key+'s'];
+  btn.innerHTML=icon(linked?'link':'unlink');btn.setAttribute('aria-pressed',linked);
+  btn.title=linked?'Unlink to edit each strand separately':'Link all strands to A1';
+  state[key.toLowerCase()+'s'].forEach((v,i)=>$(key+i).value=v);
+ }
+ ['gap','space'].forEach(spacing);
+ all('[data-flag]').forEach(input=>input.checked=state[input.dataset.flag]);
+ all('[data-blend]').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.blend===String(state.blend)));
+ render();
+}
+function setLayout(value){
+ layout=value;$('boards').classList.toggle('side',layout==='side');
+ all('[data-layout]').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.layout===layout));
+}
+function closeMenus(keep){
+ for(const b of all('[data-menu]')){
+  const open=b===keep&&$(b.dataset.menu).hidden;
+  $(b.dataset.menu).hidden=!open;b.setAttribute('aria-expanded',open);
+ }
+}
+document.addEventListener('click',ev=>{
+ if(ev.target.closest('#displayMenu'))return;
+ closeMenus(ev.target.closest('button[data-menu]'));
+});
+document.addEventListener('keydown',ev=>{
+ if(ev.key==='Escape'){closeMenus();selectTrace(-1)}
+ if(ev.target.type==='number'){
+  if(ev.key==='Enter')ev.target.blur();
+  return;
+ }
+ if((ev.metaKey||ev.ctrlKey)&&ev.key.toLowerCase()==='z'){
+  ev.preventDefault();$(ev.shiftKey?'redo':'undo').click();
+ }
+});
+boards();controls();
+all('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
+all('[data-menu]').forEach(el=>el.insertAdjacentHTML('beforeend',icon('down')));
+$('preset').insertAdjacentHTML('afterend',icon('down'));
+closeMenus();setLayout(layout);refresh();
+</script>
+</body>
+</html>
